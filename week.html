@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>單元｜Roblox 冒險島創客課</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<script src="vendor/three.min.js"></script>
+<script src="js/data/weeks-1.js"></script>
+<script src="js/data/weeks-2.js"></script>
+<script src="js/data/weeks-3.js"></script>
+<script src="js/data/weeks-4.js"></script>
+<script src="js/common.js"></script>
+<script src="js/sims.js"></script>
+<script>
+(function(){
+  const { STAGES, MASCOT, BUG, store, esc, el, qs, header, codeCard, clickCode, quiz, weekById, pad } = RBX;
+  header("");
+  const app = document.getElementById("app");
+  const n = +(qs("w") || 1);
+  const W = weekById(n);
+  if(!W){ app.innerHTML = `<div class="card"><h2>這一週還沒開放喔！</h2><p>課程共 21 週，請從地圖選擇單元。</p><a class="btn" href="index.html">回冒險島地圖</a></div>`; return; }
+  document.title = `W${n} ${W.title}｜Roblox 冒險島創客課`;
+  const st = STAGES[W.stage];
+
+  app.append(el(`<section class="unit-head" style="background:linear-gradient(135deg,${W.color},${st.color})">
+    <div class="bigicon">${W.icon}</div>
+    <div class="wk">第 ${n} 週 ・ ${esc(st.name)}</div>
+    <h1>${W.icon} ${esc(W.title)}</h1>
+    <div class="tags"><span>🏝️ 冒險島區域：${esc(W.zone)}</span><span>🏠 生活情境：${esc(W.life)}</span><span>🎁 本週成品：${esc(W.product)}</span></div>
+  </section>`));
+
+  const secs = [["hook","🎬","成品預告"],["goals","🎯","學習目標"],["flow","⏰","上課流程"],["steps","🪜","步驟卡"]];
+  if(W.codes.length) secs.push(["code","💻","程式碼卡"]);
+  if(W.sims.length) secs.push(["sim","🧪","模擬實驗"]);
+  secs.push(["tasks","🏆","三級任務"]);
+  if(W.rubric) secs.push(["rubric","📊","評分規準"]);
+  secs.push(["bug","🐛","小 Bug 找錯"],["exit","🎫","出口卡"],["practice","✏️","課後練習"],["paper","📝","紙上設計單"],["vocab","📖","名詞小字典"]);
+
+  const layout = el(`<div class="layout"><nav class="side">${secs.map(s=>`<a href="#${s[0]}">${s[1]} ${s[2]}</a>`).join("")}</nav><div class="main"></div></div>`);
+  app.append(layout);
+  const main = layout.querySelector(".main");
+  const sec = (id, title, icon) => { const c = el(`<section class="card sec" id="${id}"><h2><span class="em">${icon}</span>${title}</h2></section>`); main.append(c); return c; };
+
+  /* 成品預告 */
+  let s = sec("hook","成品預告","🎬");
+  s.append(el(`<div class="hookbox">${MASCOT}<div><b>方塊仔說：</b>${esc(W.hook)}</div></div>`));
+
+  /* 學習目標 */
+  s = sec("goals","學習目標","🎯");
+  s.append(el(`<ul class="goals">${W.goals.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`));
+
+  /* 上課流程 */
+  s = sec("flow","上課流程（每節 40 分鐘）","⏰");
+  const ft = rows => `<table class="flow">${rows.map(r=>`<tr><td>${r.t} 分</td><td>${esc(r.d)}</td></tr>`).join("")}</table>`;
+  s.append(el(`<div class="grid g2"><div><h3>第 1 節：學新招</h3>${ft(W.lesson1)}</div><div><h3>第 2 節：做作品</h3>${ft(W.lesson2)}</div></div>`));
+
+  /* 步驟卡 */
+  s = sec("steps","步驟卡","🪜");
+  const stepper = el(`<div class="stepper"></div>`);
+  const seen = new Set([0]);
+  W.steps.forEach((st,i)=>stepper.append(el(`<div class="stepcard ${i===0?"on":""}"><h3><span class="no">${i+1}</span>${esc(st.title)}</h3><div>${st.body}</div>${st.tip?`<div class="tip">${st.tip}</div>`:""}</div>`)));
+  const nav = el(`<div class="stepnav noprint"><button class="btn ghost small prev">◀ 上一步</button><div class="dots"></div><button class="btn small next">下一步 ▶</button><button class="btn ghost small all" style="margin-left:auto">📄 全部展開</button></div>`);
+  const dots = nav.querySelector(".dots");
+  let cur = 0;
+  const show = i => {
+    cur = Math.max(0, Math.min(W.steps.length-1, i)); seen.add(cur);
+    [...stepper.children].forEach((c,k)=>c.classList.toggle("on",k===cur));
+    [...dots.children].forEach((d,k)=>{ d.classList.toggle("on",k===cur); d.classList.toggle("seen",seen.has(k)); });
+  };
+  W.steps.forEach((_,i)=>{ const d=el(`<button aria-label="第 ${i+1} 步">${i+1}</button>`); d.onclick=()=>show(i); dots.append(d); });
+  nav.querySelector(".prev").onclick=()=>show(cur-1);
+  nav.querySelector(".next").onclick=()=>show(cur+1);
+  nav.querySelector(".all").onclick=e=>{ stepper.classList.toggle("allsteps"); e.target.textContent = stepper.classList.contains("allsteps")?"🗂️ 一步一步看":"📄 全部展開"; };
+  s.append(stepper, nav); show(0);
+
+  /* 程式碼卡 */
+  if(W.codes.length){
+    s = sec("code","程式碼卡","💻");
+    s.append(el(`<p class="muted">先自己照著打一次（打字也是練習！），真的卡住再按「複製程式」。點黃色記號的那一行可以看白話註解。</p>`));
+    W.codes.forEach(c=>s.append(codeCard(c)));
+  }
+
+  /* 模擬實驗 */
+  if(W.sims.length){
+    s = sec("sim","模擬實驗","🧪");
+    W.sims.forEach(id=>{ const box = el(`<div></div>`); s.append(box); SIMS.mount(id, box); });
+  }
+
+  /* 三級任務 */
+  s = sec("tasks","三級任務（自己選，完成一級再挑戰下一級）","🏆");
+  const tiers = el(`<div class="tiers"></div>`);
+  [["green","g","🟢 基礎"],["yellow","y","🟡 進階"],["red","r","🔴 挑戰"]].forEach(([k,cls,lv])=>{
+    const t = W.tasks[k];
+    const box = el(`<div class="tier ${cls}"><div class="lv">${lv}</div><h3>${esc(t.title)}</h3><p>${esc(t.goal)}</p>
+      <details><summary>💡 提示（卡住再打開）</summary><ul>${t.hints.map(h=>`<li>${esc(h)}</li>`).join("")}</ul></details>
+      <b>✅ 完成檢核</b><ul class="check"></ul></div>`);
+    const ul = box.querySelector(".check");
+    const upd = () => box.classList.toggle("complete", [...ul.querySelectorAll("input")].every(x=>x.checked));
+    t.check.forEach((c,i)=>{
+      const key = `w${n}-${k}-${i}`;
+      const li = el(`<li><label><input type="checkbox"> <span>${esc(c)}</span></label></li>`);
+      const cb = li.querySelector("input"); cb.checked = store.get(key,false);
+      cb.onchange = ()=>{ store.set(key, cb.checked); upd(); };
+      ul.append(li);
+    });
+    upd(); tiers.append(box);
+  });
+  s.append(tiers);
+
+  /* 評分規準（專案週） */
+  if(W.rubric){
+    s = sec("rubric","評分規準","📊");
+    s.append(el(`<table class="t"><tr><th>向度</th><th>3 分（優秀）</th><th>2 分（達成）</th><th>1 分（努力中）</th></tr>
+      <tr><td><b>功能完整</b></td><td>必備條件全部達成並有額外功能</td><td>必備條件全部達成</td><td>缺少 1 項以上必備條件</td></tr>
+      <tr><td><b>程式正確</b></td><td>無錯誤，且能說明每段程式的作用</td><td>可正常執行，偶有小錯誤</td><td>有明顯錯誤影響遊玩</td></tr>
+      <tr><td><b>創意設計</b></td><td>主題鮮明、有自己的巧思</td><td>有主題與裝飾</td><td>大多照範例</td></tr>
+      <tr><td><b>可玩性</b></td><td>試玩同學願意再玩一次，難度合理</td><td>可以從頭玩到尾</td><td>無法完成或太難太簡單</td></tr></table>`));
+    s.append(el(`<div class="paper" style="margin-top:14px"><b>⭐ 星星與願望卡（試玩同學填寫）</b><p>作品名稱：＿＿＿＿＿＿　作者：＿＿＿＿＿＿　試玩者：＿＿＿＿＿＿</p><p>⭐ 我最喜歡的地方是：＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿，因為＿＿＿＿＿＿＿＿＿＿</p><p>🌠 我希望可以：＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿（請寫出第幾關、怎麼改）</p><p>好玩程度：☆☆☆☆☆　難度：太簡單／剛好／太難</p></div>`));
+  }
+
+  /* 小 Bug 找錯 */
+  s = sec("bug","小 Bug 找錯","🐛");
+  const bfb = el(`<div class="fb"></div>`);
+  let bugDone = false;
+  s.append(el(`<div class="hookbox" style="background:#EFF8E8">${BUG}<div><b>小 Bug：</b>${esc(W.bug.intro)}<br><span class="muted">👉 點選你認為錯的那一行</span></div></div>`));
+  const bcode = clickCode(W.bug.code, W.bug.lang, (ln, d, pre)=>{
+    if(bugDone) return; bugDone = true;
+    const ok = ln === W.bug.line;
+    d.classList.add(ok?"hit-ok":"hit-bad"); pre.children[W.bug.line-1].classList.add("hit-ok");
+    bfb.className = "fb show " + (ok?"ok":"bad");
+    bfb.innerHTML = (ok?"✅ 抓到小 Bug 了！":"❌ 不是這一行喔，答案是第 "+W.bug.line+" 行。")+" "+esc(W.bug.explain);
+  });
+  bcode.style.marginTop = "12px"; bcode.style.borderRadius = "12px";
+  s.append(bcode, bfb);
+
+  /* 出口卡 */
+  s = sec("exit","出口卡（下課前 3 題）","🎫");
+  const badges = store.get("badges",{});
+  if(badges[n]) s.append(el(`<p><span class="badge">${W.icon} 已獲得 W${n} 徽章</span></p>`));
+  const ex = el(`<div></div>`); s.append(ex);
+  quiz(ex, W.exit.map(e=>({type:"mc", q:e.q, o:e.o, a:e.a, e:e.e})), {
+    badgeMsg: `獲得 ${W.icon} W${n} 徽章！`,
+    onFinish:(r,t)=>{ if(r===t){ const b=store.get("badges",{}); b[n]=true; store.set("badges",b); } }
+  });
+
+  /* 課後練習 */
+  s = sec("practice","課後練習（不用開 Roblox 也能做）","✏️");
+  const pr = el(`<div></div>`); s.append(pr);
+  quiz(pr, W.practice, { onFinish:(r,t)=>{ const sc=store.get("practice",{}); sc[n]=Math.max(sc[n]||0, r); store.set("practice",sc); } });
+
+  /* 紙上設計單 */
+  s = sec("paper","紙上設計單","📝");
+  s.append(el(`<div class="paper"><h3>📝 ${esc(W.paper.title)}</h3><p>${esc(W.paper.prompt)}</p><p class="muted">可以畫在方格紙或學習單上，下次上課帶來。</p></div>`));
+  s.append(el(`<button class="btn ghost small noprint" style="margin-top:10px" onclick="window.print()">🖨️ 列印這一頁</button>`));
+
+  /* 名詞小字典 */
+  s = sec("vocab","名詞小字典","📖");
+  s.append(el(`<div class="vocab">${W.vocab.map(v=>`<div><b>${esc(v.t)}</b>${esc(v.d)}</div>`).join("")}</div>`));
+  s.append(el(`<p style="margin-top:16px">🔮 <b>下週預告：</b>${esc(W.next)}</p>`));
+
+  /* 上下週 */
+  const prev = weekById(n-1), next = weekById(n+1);
+  main.append(el(`<div class="pager noprint">${prev?`<a class="btn ghost" href="week.html?w=${n-1}">◀ W${n-1} ${esc(prev.title)}</a>`:"<span></span>"}
+    ${next?`<a class="btn" href="week.html?w=${n+1}">W${n+1} ${esc(next.title)} ▶</a>`:`<a class="btn" href="index.html">回冒險島地圖 🏝️</a>`}</div>`));
+})();
+</script>
+</body>
+</html>

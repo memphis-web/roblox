@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>秘笈庫｜Roblox 冒險島創客課</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="card"><h1>📘 秘笈庫</h1><p class="muted">卡住的時候來這裡找答案：快捷鍵、介面地圖、程式片段、除錯清單、名詞小字典。</p>
+    <div class="ctrls" style="margin-top:0">
+      <a class="btn small ghost" href="#ui">🖥️ 介面地圖</a><a class="btn small ghost" href="#keys">⌨️ 快捷鍵</a><a class="btn small ghost" href="#save">💾 存檔</a>
+      <a class="btn small ghost" href="#safe">🛡️ 安全守則</a><a class="btn small ghost" href="#debug">🐛 除錯清單</a><a class="btn small ghost" href="#snip">💻 程式片段</a><a class="btn small ghost" href="#dict">📖 小字典</a>
+    </div>
+  </section>
+
+  <section class="card sec" id="ui"><h2>🖥️ Studio 介面地圖</h2>
+    <svg viewBox="0 0 900 470" role="img" aria-label="Roblox Studio 介面示意圖" style="width:100%;background:#F7F9FB;border-radius:14px">
+      <rect x="10" y="10" width="880" height="60" rx="8" fill="#2E6EB5"/><text x="30" y="47" fill="#fff" font-size="20" font-weight="700">① 工具列：首頁、模型、頭像、測試、檢視……</text>
+      <rect x="10" y="80" width="620" height="290" rx="8" fill="#9BD3F0"/><rect x="10" y="300" width="620" height="70" fill="#6DB36D"/>
+      <rect x="250" y="220" width="80" height="80" fill="#A3A3A3" stroke="#333" stroke-width="3"/>
+      <text x="30" y="115" font-size="20" font-weight="700" fill="#0A3D62">② 3D 視窗：看你的世界</text>
+      <rect x="640" y="80" width="250" height="170" rx="8" fill="#fff" stroke="#9FB8CF"/><text x="655" y="110" font-size="18" font-weight="700" fill="#0A3D62">③ Explorer</text>
+      <text x="665" y="140" font-size="15" fill="#333">▾ Workspace</text><text x="685" y="164" font-size="15" fill="#333">· Baseplate</text><text x="685" y="188" font-size="15" fill="#333">· Part</text><text x="665" y="212" font-size="15" fill="#333">▸ ServerScriptService</text><text x="665" y="236" font-size="15" fill="#333">▸ Lighting</text>
+      <rect x="640" y="260" width="250" height="200" rx="8" fill="#fff" stroke="#9FB8CF"/><text x="655" y="290" font-size="18" font-weight="700" fill="#0A3D62">④ Properties</text>
+      <text x="665" y="320" font-size="15" fill="#333">Anchored ☑</text><text x="665" y="344" font-size="15" fill="#333">CanCollide ☑</text><text x="665" y="368" font-size="15" fill="#333">Color ■</text><text x="665" y="392" font-size="15" fill="#333">Material Plastic</text><text x="665" y="416" font-size="15" fill="#333">Transparency 0</text>
+      <rect x="10" y="380" width="620" height="80" rx="8" fill="#152231"/><text x="30" y="412" font-size="18" font-weight="700" fill="#9FB8CF">⑤ Output：程式說的話、紅色錯誤訊息</text><text x="30" y="440" font-size="15" fill="#FF8A8A" font-family="Consolas,monospace">Workspace.Lava.Script:7: Expected 'end'</text>
+    </svg>
+    <p>找不到視窗？到上方「<b>檢視（View）</b>」分頁，把 Explorer、Properties、Output 打開。Studio 若是中文介面，名稱可能略有不同，對照英文名稱找就對了。</p>
+  </section>
+
+  <section class="card sec" id="keys"><h2>⌨️ 快捷鍵</h2>
+    <table class="t"><tr><th>按鍵</th><th>功能</th><th>按鍵</th><th>功能</th></tr>
+      <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>視角前後左右移動</td><td><kbd>Q</kbd> / <kbd>E</kbd></td><td>視角下降／上升</td></tr>
+      <tr><td>右鍵拖曳</td><td>轉動視角</td><td><kbd>F</kbd></td><td>聚焦到選取的物件</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd></td><td>選取工具</td><td><kbd>Ctrl</kbd>+<kbd>2</kbd></td><td>移動工具</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>3</kbd></td><td>縮放工具</td><td><kbd>Ctrl</kbd>+<kbd>4</kbd></td><td>旋轉工具</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>複製一份</td><td><kbd>Delete</kbd></td><td>刪除</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd></td><td>群組成 Model</td><td><kbd>Ctrl</kbd>+<kbd>U</kbd></td><td>取消群組</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>復原</td><td><kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>重做</td></tr>
+      <tr><td><kbd>F5</kbd></td><td>播放（Play）</td><td><kbd>Shift</kbd>+<kbd>F5</kbd></td><td>停止</td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>存到 Roblox</td><td><kbd>Shift</kbd>+移動</td><td>視角慢速移動</td></tr>
+    </table>
+  </section>
+
+  <section class="card sec" id="save"><h2>💾 存檔兩件事</h2>
+    <ol>
+      <li><b>存到 Roblox 雲端</b>：「檔案 → 存到 Roblox」，第一次取名「冒險島_座號」。之後按 <kbd>Ctrl</kbd>+<kbd>S</kbd>。在家登入 Studio 就能接著做。</li>
+      <li><b>另存到教室伺服器</b>：「檔案 → 另存為檔案」，存到 <code>Roblox\班級\座號_姓名\</code>，檔名 <code>W05_座號_姓名.rbxl</code>（W05 換成週次）。這是交作業和備份用。</li>
+    </ol>
+    <p>💡 下課前 3 分鐘一定要存檔。播放（Play）中改的東西不會保存！</p>
+  </section>
+
+  <section class="card sec" id="safe"><h2>🛡️ 網路安全守則</h2>
+    <ol>
+      <li>不在 Roblox 透露真實姓名、學校、住址、電話、照片。</li>
+      <li>密碼只有自己和家人知道，不告訴任何同學或網友。</li>
+      <li>不加陌生人好友，不點來路不明的連結。</li>
+      <li>不相信「免費 Robux」，不購買任何東西。</li>
+      <li>工具箱的免費模型可能藏有壞程式：只用老師指定的素材，放進來後先檢查有沒有奇怪的 Script。</li>
+      <li>遇到讓人不舒服的訊息，立刻告訴老師或家人。</li>
+    </ol>
+  </section>
+
+  <section class="card sec" id="debug"><h2>🐛 除錯清單（照順序檢查）</h2>
+    <ol>
+      <li><b>Output 有沒有紅字？</b>紅字會寫出第幾行錯了。</li>
+      <li><b>名字有沒有打錯？大小寫一樣嗎？</b>Coins ≠ coins、Touched ≠ touched、leaderstats 全小寫。</li>
+      <li><b>end 夠不夠？</b>每個 function、if、for、while 都要有一個 end。</li>
+      <li><b>括號、引號是半形嗎？</b>（） “” 這種全形符號電腦看不懂。</li>
+      <li><b>Script 放對地方了嗎？</b>用 script.Parent 的程式要放在零件裡面。</li>
+      <li><b>Anchored 對嗎？</b>建築要勾，Constraint 機關會動的零件不能勾。</li>
+      <li><b>迴圈裡有 task.wait 嗎？</b>沒有的話 Studio 會卡住。</li>
+      <li><b>用 print 追蹤</b>：在懷疑的地方加 <code>print("跑到這裡了")</code>，看 Output 有沒有出現。</li>
+    </ol>
+  </section>
+
+  <section class="card sec" id="snip"><h2>💻 程式片段大全</h2><div id="snips"></div></section>
+  <section class="card sec" id="dict"><h2>📖 名詞小字典</h2><div class="vocab" id="vocab"></div></section>
+</main>
+<script src="js/data/weeks-1.js"></script>
+<script src="js/data/weeks-2.js"></script>
+<script src="js/data/weeks-3.js"></script>
+<script src="js/data/weeks-4.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  const { el, esc, header, codeCard } = RBX;
+  header("tips");
+  const weeks = WEEKS.slice().sort((a,b)=>a.w-b.w);
+  const sn = document.getElementById("snips");
+  weeks.forEach(w=>{ if(!w.codes.length) return; sn.append(el(`<h3>${w.icon} W${w.w} ${esc(w.title)}</h3>`)); w.codes.forEach(c=>sn.append(codeCard(c))); });
+  const seen = new Set(), vb = document.getElementById("vocab");
+  weeks.forEach(w=>w.vocab.forEach(v=>{ if(seen.has(v.t)) return; seen.add(v.t); vb.append(el(`<div><b>${esc(v.t)}</b>${esc(v.d)}<br><small class="muted">W${w.w}</small></div>`)); }));
+})();
+</script>
+</body>
+</html>

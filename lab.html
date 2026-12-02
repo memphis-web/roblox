@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模擬實驗室｜Roblox 冒險島創客課</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <h1>🧪 模擬實驗室</h1>
+    <p class="muted">每個模擬器都可以自己動手調整、觀察變化。從清單選一個開始實驗！</p>
+    <div class="weeklist" id="list"></div>
+  </section>
+  <section id="stage"></section>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="js/data/weeks-1.js"></script>
+<script src="js/data/weeks-2.js"></script>
+<script src="js/data/weeks-3.js"></script>
+<script src="js/data/weeks-4.js"></script>
+<script src="js/common.js"></script>
+<script src="js/sims.js"></script>
+<script>
+(function(){
+  const { el, esc, header, weekById, STAGES } = RBX;
+  header("lab");
+  const list = document.getElementById("list"), stage = document.getElementById("stage");
+  const sims = SIMS.list();
+  sims.forEach(s=>{
+    const w = weekById(s.w);
+    const a = el(`<a class="wcard" href="#${s.id}"><span class="ic" style="background:${STAGES[w.stage].color}22">${w.icon}</span><span><small>W${s.w}・${esc(w.zone)}</small><b>${esc(s.title)}</b><small>${esc(s.desc)}</small></span></a>`);
+    list.append(a);
+  });
+  function open(){
+    const id = location.hash.slice(1); if(!id) return;
+    const s = sims.find(x=>x.id===id); if(!s) return;
+    stage.innerHTML = "";
+    const card = el(`<div class="card"><p><a href="week.html?w=${s.w}">← 回到 W${s.w} 單元</a></p></div>`);
+    stage.append(card); SIMS.mount(id, card);
+    card.scrollIntoView({behavior:"smooth"});
+  }
+  window.addEventListener("hashchange", open); open();
+})();
+</script>
+</body>
+</html>

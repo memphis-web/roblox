@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>教師頁｜Roblox 冒險島創客課</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <h1>🍎 教師頁</h1>
+    <p class="muted">每週教學重點、時間分配、常見卡關點與處理方式、課前準備、投影片下載與可列印學習單。</p>
+    <div class="ctrls" id="pick" style="margin-top:0"></div>
+  </section>
+  <section id="wk"></section>
+
+  <section class="card noprint" id="overview">
+    <h2>📅 21 週課程總覽</h2>
+    <table class="t" id="ov"><tr><th>週</th><th>單元</th><th>冒險島區域</th><th>生活情境</th></tr></table>
+  </section>
+  <section class="card noprint">
+    <h2>📊 評量配分</h2>
+    <table class="t"><tr><th>項目</th><th>比例</th><th>說明</th></tr>
+      <tr><td>每週任務</td><td>40%</td><td>🟢 基礎完成即得基本分，🟡🔴 另加分；以每週存檔與出口卡為依據</td></tr>
+      <tr><td>階段總專案</td><td>40%</td><td>W7 天空之城 10%、W13 密室逃脫 15%、W18 競技場 15%（含組內互評 3%）</td></tr>
+      <tr><td>發表與互評</td><td>10%</td><td>W21 發表內容、給同學回饋的品質</td></tr>
+      <tr><td>課堂參與與數位公民</td><td>10%</td><td>遵守安全守則、存檔習慣、協助同學、找 Bug 貢獻</td></tr></table>
+  </section>
+  <section class="card noprint">
+    <h2>📌 全學期提醒</h2>
+    <ul>
+      <li>存檔雙軌：Roblox 雲端（在家可接著做）＋教室伺服器 <code>Roblox\班級\座號_姓名\W05_座號_姓名.rbxl</code>。</li>
+      <li>工具箱素材：只用 Studio 內建 Rig 與 Roblox 官方素材；放入任何模型後檢查有沒有不明 Script。</li>
+      <li>Studio 介面若為中文，按鈕名稱可能與網頁略有不同；網頁皆附英文名稱可對照。</li>
+      <li>學生作品維持「個人使用」，不公開給陌生玩家；試玩一律在教室內進行。</li>
+      <li>Roblox 年齡與發布規定仍在變動，每學期初與 W17 前請到 Creator Hub 查證。</li>
+      <li>網頁的學習進度、徽章只存在該台電腦的瀏覽器，不收集任何學生資料。</li>
+    </ul>
+  </section>
+</main>
+<script src="js/data/weeks-1.js"></script>
+<script src="js/data/weeks-2.js"></script>
+<script src="js/data/weeks-3.js"></script>
+<script src="js/data/weeks-4.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  const { el, esc, header, weekById, qs, pad, LATER, STAGES } = RBX;
+  header("teacher");
+  const weeks = WEEKS.slice().sort((a,b)=>a.w-b.w);
+  const pick = document.getElementById("pick"), wk = document.getElementById("wk");
+  const seg = el(`<div class="seg" style="flex-wrap:wrap"></div>`); pick.append(seg);
+  const ft = rows => `<table class="flow">${rows.map(r=>`<tr><td>${r.t} 分</td><td>${esc(r.d)}</td></tr>`).join("")}</table>`;
+  function show(n){
+    seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on", +b.dataset.w===n));
+    const W = weekById(n); wk.innerHTML = "";
+    wk.append(el(`<div class="card">
+      <div class="pager noprint" style="margin-bottom:10px"><span class="pill">${esc(STAGES[W.stage].name)}</span>
+        <span><a class="btn small" href="pptx/W${pad(n)}.pptx" download>⬇️ 下載 W${n} 投影片（.pptx）</a> <a class="btn small ghost" href="week.html?w=${n}">🔗 學生單元頁</a> <button class="btn small ghost" onclick="window.print()">🖨️ 列印學習單</button></span></div>
+      <h2>${W.icon} W${n} ${esc(W.title)}</h2>
+      <p><b>冒險島區域：</b>${esc(W.zone)}　<b>生活情境：</b>${esc(W.life)}　<b>本週成品：</b>${esc(W.product)}</p>
+      <h3>🎯 學習目標</h3><ul>${W.goals.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>
+      <div class="grid g2"><div><h3>第 1 節</h3>${ft(W.lesson1)}</div><div><h3>第 2 節</h3>${ft(W.lesson2)}</div></div>
+      <h3>🔑 教學重點</h3><ul>${W.teacher.key.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>
+      <h3>🧯 常見卡關點與處理</h3><table class="t"><tr><th>狀況</th><th>處理方式</th></tr>${W.teacher.pitfalls.map(p=>`<tr><td>${esc(p.p)}</td><td>${esc(p.f)}</td></tr>`).join("")}</table>
+      <h3>🧰 課前準備</h3><ul>${W.teacher.prep.map(k=>`<li>${esc(k)}</li>`).join("")}</ul>
+      <h3>🏆 三級任務一覽</h3><table class="t"><tr><th>等級</th><th>任務</th><th>檢核</th></tr>
+        ${[["🟢 基礎","green"],["🟡 進階","yellow"],["🔴 挑戰","red"]].map(([l,k])=>`<tr><td>${l}</td><td><b>${esc(W.tasks[k].title)}</b><br>${esc(W.tasks[k].goal)}</td><td>${W.tasks[k].check.map(esc).join("<br>")}</td></tr>`).join("")}</table>
+      <h3>🎫 出口卡答案</h3><ol>${W.exit.map(e=>`<li>${esc(e.q)}　<b>答：${esc(e.o[e.a])}</b></li>`).join("")}</ol>
+      <h3>🐛 小 Bug 找錯答案</h3><p>第 ${W.bug.line} 行。${esc(W.bug.explain)}</p>
+    </div>`));
+    /* 可列印學習單 */
+    wk.append(el(`<div class="card"><h2>📄 W${n} 學習單</h2><p>班級：＿＿＿　座號：＿＿＿　姓名：＿＿＿＿＿＿</p>
+      <h3>一、出口卡</h3>${W.exit.map((e,i)=>`<p>${i+1}. ${esc(e.q)}<br>${e.o.map((o,k)=>`（${"ABCD"[k]}）${esc(o)}`).join("　")}</p>`).join("")}
+      <h3>二、${esc(W.paper.title)}</h3><p>${esc(W.paper.prompt)}</p><div style="height:220px;border:1px dashed #999;border-radius:8px"></div>
+      <h3>三、我今天完成的任務</h3><p>□ 🟢 ${esc(W.tasks.green.title)}　□ 🟡 ${esc(W.tasks.yellow.title)}　□ 🔴 ${esc(W.tasks.red.title)}</p>
+      <p>我遇到的困難和解決方法：＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</p></div>`));
+    history.replaceState(null,"","?w="+n);
+  }
+  weeks.forEach(w=>{ const b=el(`<button data-w="${w.w}">W${w.w}</button>`); b.onclick=()=>show(w.w); seg.append(b); });
+  show(+(qs("w")||1));
+  const ov = document.getElementById("ov");
+  weeks.concat(LATER).forEach(w=>ov.append(el(`<tr><td>W${w.w}</td><td>${w.icon} ${esc(w.title)}${w.steps?"":"（第二批）"}</td><td>${esc(w.zone)}</td><td>${esc(w.life||"—")}</td></tr>`)));
+})();
+</script>
+</body>
+</html>

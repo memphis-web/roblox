@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roblox 冒險島創客課｜國小高年級 Roblox Studio 遊戲設計</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="hero">
+    <div id="mascot"></div>
+    <div style="flex:1;min-width:260px">
+      <h1>歡迎來到 Roblox 冒險島！</h1>
+      <p>21 週、42 節課，從放下第一塊積木，到做出可以多人一起玩的派對遊戲。</p>
+      <p>每一週，你都會在自己的「冒險島」上完成一個新區域。點地圖上的區域開始冒險吧！</p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🗺️ 冒險島地圖</h2>
+    <div class="mapbox" id="map"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="card">
+    <h2>🏅 我的徽章</h2>
+    <p class="muted">每週的「出口卡」三題全對，就能點亮該週徽章（只存在這台電腦）。</p>
+    <div class="badges" id="badges" style="padding-bottom:20px"></div>
+  </section>
+
+  <section class="card">
+    <h2>📚 每週單元</h2>
+    <div id="lists"></div>
+  </section>
+</main>
+<script src="js/data/weeks-1.js"></script>
+<script src="js/data/weeks-2.js"></script>
+<script src="js/data/weeks-3.js"></script>
+<script src="js/data/weeks-4.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  const { STAGES, LATER, MASCOT, store, esc, el, header } = RBX;
+  header("home");
+  document.getElementById("mascot").outerHTML = MASCOT;
+  const weeks = WEEKS.slice().sort((a,b)=>a.w-b.w);
+  const all = weeks.concat(LATER);
+  const badges = store.get("badges", {});
+  const got = Object.keys(badges).length;
+  document.getElementById("stats").innerHTML =
+    `<span class="stat">📅 目前開放：W1–W${weeks.length}</span><span class="stat">🏅 已得徽章：${got} / ${weeks.length}</span><span class="stat">🧪 模擬器：24 個</span>`;
+
+  /* 島嶼地圖 */
+  const P = [[150,470],[235,410],[180,330],[275,300],[360,360],[440,300],[385,215],
+             [470,170],[560,205],[620,135],[700,180],[770,250],[700,315],
+             [610,330],[520,385],[600,440],[700,420],[790,385],
+             [860,300],[880,200],[820,120]];
+  const spots = all.map((w,i)=>{
+    const [x,y]=P[i], c=STAGES[w.stage].color, lock=!w.steps;
+    const done=badges[w.w];
+    return `<g class="spot ${lock?"lock":""}" data-w="${w.w}" tabindex="0" role="link" aria-label="第 ${w.w} 週 ${esc(w.title)}">
+      <title>W${w.w} ${esc(w.title)}${lock?"（第二批開放）":""}</title>
+      <circle class="bg" cx="${x}" cy="${y}" r="28" fill="#fff" stroke="${c}" stroke-width="6"/>
+      <text x="${x}" y="${y+9}" text-anchor="middle" font-size="26">${lock?"🔒":w.icon}</text>
+      <rect x="${x-20}" y="${y+30}" width="40" height="20" rx="10" fill="${c}"/>
+      <text x="${x}" y="${y+45}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">W${w.w}</text>
+      ${done?`<text x="${x+22}" y="${y-18}" font-size="20">⭐</text>`:""}
+    </g>`;
+  }).join("");
+  const path = P.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" ");
+  document.getElementById("map").innerHTML = `<svg viewBox="0 0 1000 560" role="img" aria-label="冒險島地圖">
+    <defs><pattern id="wave" width="60" height="24" patternUnits="userSpaceOnUse"><path d="M0 12 Q15 2 30 12 T60 12" fill="none" stroke="#A6D6EE" stroke-width="3"/></pattern></defs>
+    <rect width="1000" height="560" fill="#BFE3F5"/><rect width="1000" height="560" fill="url(#wave)"/>
+    <path d="M110 500 C60 420 120 300 210 270 C250 180 360 120 470 120 C560 60 700 70 800 90 C900 110 950 220 920 320 C900 420 820 470 700 480 C600 500 470 470 380 500 C300 530 170 540 110 500Z" fill="#F4D58D" stroke="#E2B95B" stroke-width="6"/>
+    <path d="M150 470 C150 380 220 300 330 270 C380 180 470 150 560 150 C660 120 760 150 830 200 C880 280 860 360 800 410 C720 450 620 450 520 430 C420 440 300 480 150 470Z" fill="#8FCB6B"/>
+    <path d="M380 215 l40 -70 l40 70Z M420 145 l-12 22 l24 0Z" fill="#7A6E62"/><path d="M408 167 l12 -22 l12 22Z" fill="#fff"/>
+    <path d="M600 330 q40 -30 90 -10 q40 20 100 -10" fill="none" stroke="#5BB8E6" stroke-width="10" stroke-linecap="round"/>
+    <path d="${path}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="4 12" stroke-linecap="round"/>
+    ${spots}
+    <text x="60" y="545" font-size="16" fill="#0A3D62" font-weight="700">⚓ 從出發碼頭開始 →</text>
+  </svg>`;
+  document.querySelectorAll(".spot").forEach(g=>{
+    const go=()=>{ if(!g.classList.contains("lock")) location.href="week.html?w="+g.dataset.w; };
+    g.addEventListener("click",go); g.addEventListener("keydown",e=>{if(e.key==="Enter")go();});
+  });
+  document.getElementById("legend").innerHTML = Object.values(STAGES).map(s=>`<span><i style="background:${s.color}"></i>${s.name}</span>`).join("") + `<span>⭐ 已得徽章</span>`;
+
+  /* 徽章 */
+  document.getElementById("badges").innerHTML = weeks.map(w=>`<div class="b ${badges[w.w]?"got":""}" title="W${w.w} ${esc(w.title)}">${w.icon}<small>W${w.w}</small></div>`).join("");
+
+  /* 週次清單 */
+  const lists = document.getElementById("lists");
+  [1,2,3,4].forEach(s=>{
+    const ws = all.filter(w=>w.stage===s); if(!ws.length) return;
+    lists.append(el(`<h3 style="color:${STAGES[s].color};margin-top:18px">${STAGES[s].name}</h3>`));
+    const g = el(`<div class="weeklist"></div>`);
+    ws.forEach(w=>{
+      const lock=!w.steps;
+      g.append(el(`<a class="wcard ${lock?"lock":""}" href="week.html?w=${w.w}">
+        <span class="ic" style="background:${STAGES[s].color}22">${lock?"🔒":w.icon}</span>
+        <span><small>第 ${w.w} 週・${esc(w.zone)}</small><b>${esc(w.title)}</b></span>
+        ${badges[w.w]?'<span class="done">⭐</span>':""}</a>`));
+    });
+    lists.append(g);
+  });
+})();
+</script>
+</body>
+</html>

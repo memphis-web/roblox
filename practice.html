@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>練習區｜Roblox 冒險島創客課</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <h1>✏️ 練習區</h1>
+    <p class="muted">課後練習，不用打開 Roblox 也能做。選一週開始，或挑戰「綜合複習」隨機出題！</p>
+    <div class="ctrls" id="pick" style="margin-top:0"></div>
+  </section>
+  <section class="card" id="area"></section>
+</main>
+<script src="js/data/weeks-1.js"></script>
+<script src="js/data/weeks-2.js"></script>
+<script src="js/data/weeks-3.js"></script>
+<script src="js/data/weeks-4.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function(){
+  const { el, esc, header, quiz, weekById, store, shuffle, qs } = RBX;
+  header("practice");
+  const pick = document.getElementById("pick"), area = document.getElementById("area");
+  const best = store.get("practice",{});
+  const weeks = WEEKS.slice().sort((a,b)=>a.w-b.w);
+  const seg = el(`<div class="seg" style="flex-wrap:wrap"></div>`);
+  const go = (k)=>{
+    seg.querySelectorAll("button").forEach(b=>b.classList.toggle("on", b.dataset.k==String(k)));
+    area.innerHTML = "";
+    if(k==="mix"){
+      area.append(el(`<h2>🎲 綜合複習（隨機 10 題）</h2>`));
+      const pool = weeks.flatMap(w=>w.practice.concat(w.exit.map(e=>({type:"mc",q:e.q,o:e.o,a:e.a,e:e.e}))));
+      const box = el(`<div></div>`); area.append(box); quiz(box, shuffle(pool).slice(0,10));
+    } else {
+      const w = weekById(k);
+      area.append(el(`<h2>${w.icon} W${w.w} ${esc(w.title)}</h2>`));
+      if(best[k]!==undefined) area.append(el(`<p class="muted">上次最佳：${best[k]} / ${w.practice.length} 題</p>`));
+      const box = el(`<div></div>`); area.append(box);
+      quiz(box, w.practice, {onFinish:(r)=>{ const sc=store.get("practice",{}); sc[k]=Math.max(sc[k]||0,r); store.set("practice",sc); }});
+      area.append(el(`<div class="paper" style="margin-top:14px"><b>📝 ${esc(w.paper.title)}</b><p>${esc(w.paper.prompt)}</p></div>`));
+    }
+  };
+  weeks.forEach(w=>{ const b=el(`<button data-k="${w.w}">W${w.w}</button>`); b.onclick=()=>go(w.w); seg.append(b); });
+  const mix = el(`<button data-k="mix">🎲 綜合複習</button>`); mix.onclick=()=>go("mix"); seg.append(mix);
+  pick.append(seg);
+  go(qs("w") ? +qs("w") : 1);
+})();
+</script>
+</body>
+</html>
