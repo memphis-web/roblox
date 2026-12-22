@@ -16,28 +16,38 @@
   <section id="stage"></section>
 </main>
 <script src="vendor/three.min.js"></script>
-<script src="js/data/weeks-1.js"></script>
-<script src="js/data/weeks-2.js"></script>
-<script src="js/data/weeks-3.js"></script>
-<script src="js/data/weeks-4.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/data/kit.js"></script>
+<script src="js/data/w01.js"></script>
+<script src="js/data/w02.js"></script>
+<script src="js/data/w03.js"></script>
+<script src="js/data/w04.js"></script>
+<script src="js/data/w05.js"></script>
+<script src="js/data/w06.js"></script>
+<script src="js/data/w07.js"></script>
+<script src="js/data/w08.js"></script>
+<script src="js/data/w09.js"></script>
+<script src="js/data/w10.js"></script>
+<script src="js/data/w11.js"></script>
 <script src="js/common.js"></script>
+<script src="js/studiomock.js"></script>
 <script src="js/sims.js"></script>
 <script>
 (function(){
-  const { el, esc, header, weekById, STAGES } = RBX;
+  const { el, esc, header } = RBX;
   header("lab");
   const list = document.getElementById("list"), stage = document.getElementById("stage");
-  const sims = SIMS.list();
+  const sims = SIMS.list().sort((a,b)=>a.w-b.w);
   sims.forEach(s=>{
-    const w = weekById(s.w);
-    const a = el(`<a class="wcard" href="#${s.id}"><span class="ic" style="background:${STAGES[w.stage].color}22">${w.icon}</span><span><small>W${s.w}・${esc(w.zone)}</small><b>${esc(s.title)}</b><small>${esc(s.desc)}</small></span></a>`);
+    const w = CATALOG.weeks.find(x=>x.w===s.w);
+    const a = el(`<a class="wcard" href="#${s.id}"><span class="ic" style="background:${w.color}22">${w.icon}</span><span><small>W${s.w}・${esc(w.zone)}</small><b>${esc(s.title)}</b><small>${esc(s.desc)}</small></span></a>`);
     list.append(a);
   });
   function open(){
     const id = location.hash.slice(1); if(!id) return;
     const s = sims.find(x=>x.id===id); if(!s) return;
     stage.innerHTML = "";
-    const card = el(`<div class="card"><p><a href="week.html?w=${s.w}">← 回到 W${s.w} 單元</a></p></div>`);
+    const card = el(`<div class="card"><p><a href="week.html?w=${s.w}">← 回到 W${s.w} 單元</a>（若該週尚未開放，可先在這裡玩）</p></div>`);
     stage.append(card); SIMS.mount(id, card);
     card.scrollIntoView({behavior:"smooth"});
   }

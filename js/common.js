@@ -7,7 +7,7 @@
     4: { name: "第四階段：作品優化與發表", color: "#3D9A8B" }
   };
   /* 尚未開放的週次（目前全部開放） */
-  const LATER = []; // 全部 21 週已開放
+  const LATER = []; // 42 週版：開放與否改看 js/data/wXX.js 是否已載入
 
   const MASCOT = `<svg viewBox="0 0 120 120" class="mascot" aria-label="方塊仔 Blocky">
     <ellipse cx="60" cy="112" rx="34" ry="6" fill="rgba(0,0,0,.15)"/>
@@ -45,7 +45,7 @@
   function header(active) {
     const links = [["index.html", "🏝️ 冒險島地圖", "home"], ["lab.html", "🧪 模擬實驗室", "lab"], ["practice.html", "✏️ 練習區", "practice"], ["tips.html", "📘 秘笈庫", "tips"], ["teacher.html", "🍎 教師頁", "teacher"]];
     const bar = el(`<header class="topbar"><div class="in">
-      <a class="brand" href="index.html">${MASCOT.replace('class="mascot"', "")}<span>Roblox 冒險島創客課</span></a>
+      <a class="brand" href="index.html">${MASCOT.replace('class="mascot"', "")}<span>Roblox 冒險島創客課・42 週</span></a>
       <nav class="nav">${links.map(l => `<a href="${l[0]}" class="${l[2] === active ? "on" : ""}">${l[1]}</a>`).join("")}</nav>
     </div></header>`);
     document.body.prepend(bar);
@@ -113,7 +113,7 @@
   }
 
   /* ---------- 練習題引擎 ---------- */
-  const TYPE_NAME = { tf: "是非", mc: "選擇", predict: "預測結果", bug: "找錯", order: "程式積木排序", match: "配對" };
+  const TYPE_NAME = { tf: "是非", mc: "選擇", predict: "預測結果", bug: "找錯", order: "排順序", match: "配對", click: "看圖點位置" };
   function renderQ(p, idx, onDone) {
     const box = el(`<div class="q"><div class="qt"><span class="tag">${TYPE_NAME[p.type] || ""}</span>${idx}. ${esc(p.q)}</div><div class="body"></div><div class="fb"></div></div>`);
     const body = box.querySelector(".body"), fb = box.querySelector(".fb");
@@ -133,12 +133,13 @@
       }));
       body.append(row);
     } else if (p.type === "mc" || p.type === "predict") {
-      const opts = el(`<div class="opts"></div>`);
-      p.o.forEach((t, i) => {
-        const b = el(`<button class="opt">${String.fromCharCode(65 + i)}. ${esc(t)}</button>`);
+      /* 選項每次隨機排列，避免學生背答案位置 */
+      const opts = el(`<div class="opts"></div>`), ord = p.keep ? p.o.map((_, i) => i) : shuffle(p.o.map((_, i) => i));
+      ord.forEach((i, pos) => {
+        const b = el(`<button class="opt" data-i="${i}">${String.fromCharCode(65 + pos)}. ${esc(p.o[i])}</button>`);
         b.addEventListener("click", () => {
           if (answered) return; const ok = i === p.a;
-          b.classList.add(ok ? "ok" : "bad"); opts.children[p.a].classList.add("ok"); finish(ok);
+          b.classList.add(ok ? "ok" : "bad"); opts.querySelector(`[data-i="${p.a}"]`).classList.add("ok"); finish(ok);
         });
         opts.append(b);
       });
@@ -150,13 +151,30 @@
         d.classList.add(ok ? "hit-ok" : "hit-bad"); pre.children[p.line - 1].classList.add("hit-ok");
         finish(ok, `答案是第 ${p.line} 行。${p.e || ""}`);
       }));
+    } else if (p.type === "click") {
+      /* 看圖點位置：在 Studio 示意圖上點出正確位置 */
+      body.append(el(`<div class="muted" style="margin-bottom:6px">👉 直接在下面的圖上點一下</div>`));
+      const box2 = el(`<div class="clickmock">${StudioMock.render(Object.assign({}, p.mock, { focus: [] }))}</div>`);
+      const rc = StudioMock.targets(Object.assign({}, p.mock, { focus: [p.ans] }))[0];
+      box2.addEventListener("click", ev => {
+        if (answered || !rc) return;
+        const svg = box2.querySelector("svg"), r = svg.getBoundingClientRect();
+        const x = (ev.clientX - r.left) * 960 / r.width, y = (ev.clientY - r.top) * 560 / r.height;
+        const pad2 = 8, ok = x >= rc[0] - pad2 && x <= rc[0] + rc[2] + pad2 && y >= rc[1] - pad2 && y <= rc[1] + rc[3] + pad2;
+        const ns = "http://www.w3.org/2000/svg";
+        const dot = document.createElementNS(ns, "circle"); dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.setAttribute("r", 9); dot.setAttribute("fill", ok ? "#2E7D32" : "#C62828"); dot.setAttribute("stroke", "#fff"); dot.setAttribute("stroke-width", 3);
+        const hit = document.createElementNS(ns, "rect"); ["x", "y", "width", "height"].forEach((a, i) => hit.setAttribute(a, rc[i] - 3)); hit.setAttribute("width", rc[2] + 6); hit.setAttribute("height", rc[3] + 6); hit.setAttribute("rx", 5); hit.setAttribute("fill", "none"); hit.setAttribute("stroke", "#2E7D32"); hit.setAttribute("stroke-width", 4);
+        svg.append(hit, dot);
+        finish(ok, ok ? (p.e || "") : "綠框才是正確位置。" + (p.e || ""));
+      });
+      body.append(box2);
     } else if (p.type === "order") {
-      const ans = el(`<div class="order-ans"><span class="muted">👇 依序點下面的程式積木，排到這裡</span></div>`);
+      const ans = el(`<div class="order-ans"><span class="muted">👇 依序點下面的卡片，排到這裡</span></div>`);
       const pool = el(`<div class="order-pool"></div>`);
       const tools = el(`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn small ghost">↺ 重排</button><button class="btn small">✔ 檢查</button></div>`);
       let picked = [];
       const draw = () => {
-        pool.innerHTML = ""; ans.innerHTML = picked.length ? "" : `<span class="muted">👇 依序點下面的程式積木，排到這裡</span>`;
+        pool.innerHTML = ""; ans.innerHTML = picked.length ? "" : `<span class="muted">👇 依序點下面的卡片，排到這裡</span>`;
         picked.forEach(k => { const c = el(`<button class="chip">${esc(p.lines[k])}</button>`); c.onclick = () => { if (answered) return; picked = picked.filter(x => x !== k); draw(); }; ans.append(c); });
         order.filter(k => !picked.includes(k)).forEach(k => { const c = el(`<button class="chip">${esc(p.lines[k])}</button>`); c.onclick = () => { if (answered) return; picked.push(k); draw(); }; pool.append(c); });
       };
@@ -203,5 +221,12 @@
   function weekById(n) { return (window.WEEKS || []).find(w => w.w === +n); }
   function pad(n) { return String(n).padStart(2, "0"); }
 
-  window.RBX = { STAGES, LATER, MASCOT, BUG, store, esc, qs, el, shuffle, header, hlLua, codeCard, clickCode, renderQ, quiz, weekById, pad };
+  /* 請假自學完成碼：W05-座號-兩碼檢查碼（老師在教師頁核對） */
+  function doneCode(w, seat) {
+    seat = parseInt(seat, 10); if (!(seat > 0 && seat < 100)) return "";
+    let h = 2166136261;
+    for (const c of `rbx42|${w}|${seat}`) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    return `W${pad(w)}-${pad(seat)}-${(h % 1296).toString(36).toUpperCase().padStart(2, "0")}`;
+  }
+  window.RBX = { doneCode, STAGES, LATER, MASCOT, BUG, store, esc, qs, el, shuffle, header, hlLua, codeCard, clickCode, renderQ, quiz, weekById, pad };
 })();

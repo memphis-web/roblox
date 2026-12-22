@@ -68,7 +68,7 @@
   }
 
   /* ================= W1 視角操作練習場（three.js） ================= */
-  def("camera", { w: 1, title: "視角操作練習場", desc: "用 WASD、Q/E、右鍵拖曳、滾輪、F 鍵在 3D 世界移動" }, c => {
+  def("camera", { w: 2, title: "視角操作練習場", desc: "用 WASD、Q/E、右鍵拖曳、滾輪、F 鍵在 3D 世界移動" }, c => {
     const box = el(`<div class="sim"><h3>🧪 視角操作練習場</h3><div class="stage" style="height:420px" tabindex="0"><div class="hud">先點一下畫面 → <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　<kbd>Q</kbd>/<kbd>E</kbd> 下/上　右鍵（或左鍵）拖曳轉頭　滾輪拉近　點零件後按 <kbd>F</kbd> 聚焦<br><b id="camstar">⭐ 找到星星：0 / 3</b></div></div>
       <div class="ctrls"></div><div class="simnote">任務：碼頭附近藏了 3 顆金色星星，用鍵盤滑鼠飛過去找到它們（靠近星星就算找到）！迷路時點一個零件再按 F。</div></div>`);
     c.append(box);
@@ -132,11 +132,11 @@
   });
 
   /* ================= W1 四大工具 ================= */
-  def("tools", { w: 1, title: "四大工具：選取、移動、縮放、旋轉", desc: "拖曳把手，看 Properties 數字怎麼變" }, c => {
-    const S = frame(c, "四大工具：選取、移動、縮放、旋轉", "選一個工具，再用滑鼠拖曳方塊上的把手：移動拉<b>箭頭</b>、縮放拉<b>圓點</b>、旋轉拉<b>圓環</b>。右邊的 Properties 會跟著變。");
+  def("tools", { w: 3, title: "四大工具：選擇、移動、縮放、旋轉", desc: "拖曳把手，看屬性的數字怎麼變" }, c => {
+    const S = frame(c, "四大工具：選擇、移動、縮放、旋轉", "選一個工具，再用滑鼠拖曳方塊上的把手：移動拉<b>箭頭</b>、縮放拉<b>圓點</b>、旋轉拉<b>圓環</b>。右邊的<b>屬性</b>（Position、Size、Orientation）會跟著變。");
     const { ctx, W, H } = S; let tool = "move";
     const p = { x: 320, y: 200, w: 120, h: 80, r: 0 };
-    S.seg([["select", "Ctrl+1 選取"], ["move", "Ctrl+2 移動"], ["scale", "Ctrl+3 縮放"], ["rotate", "Ctrl+4 旋轉"]], "move", v => (tool = v));
+    S.seg([["select", "選擇"], ["move", "移動"], ["scale", "縮放"], ["rotate", "旋轉"]], "move", v => (tool = v));
     S.btn("↺ 重設", () => Object.assign(p, { x: 320, y: 200, w: 120, h: 80, r: 0 }), true);
     let drag = null;
     const handles = () => {
@@ -160,14 +160,14 @@
       if (tool === "move") { [["#E63946", p.x + p.w / 2, p.y, 1, 0], ["#2A9D8F", p.x, p.y - p.h / 2, 0, -1]].forEach(([col, x, y, ux, uy]) => { ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + ux * 40, y + uy * 40); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + ux * 60, y + uy * 60); ctx.lineTo(x + ux * 40 - uy * 12, y + uy * 40 + ux * 12); ctx.lineTo(x + ux * 40 + uy * 12, y + uy * 40 - ux * 12); ctx.fill(); }); }
       if (tool === "scale") handles().forEach((h, i) => { ctx.fillStyle = i ? "#2A9D8F" : "#E63946"; ctx.beginPath(); ctx.arc(h.x, h.y, 12, 0, 7); ctx.fill(); });
       if (tool === "rotate") { ctx.strokeStyle = "#F4A261"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, 90, 0, 7); ctx.stroke(); const h = handles()[0]; ctx.fillStyle = "#F4A261"; ctx.beginPath(); ctx.arc(h.x, h.y, 13, 0, 7); ctx.fill(); }
-      ctx.fillStyle = "#F7F9FB"; ctx.fillRect(600, 0, 200, H); txt(ctx, "Properties", 615, 34, { c: "#0A3D62", b: 1, s: 20 });
-      [["Position X", (p.x / 10 - 32).toFixed(0)], ["Position Z", (p.y / 10 - 20).toFixed(0)], ["Size X", (p.w / 10).toFixed(0)], ["Size Z", (p.h / 10).toFixed(0)], ["Rotation Y", Math.round(p.r * 180 / Math.PI) + "°"]].forEach((r, i) => { txt(ctx, r[0], 615, 80 + i * 44, { c: "#5B6B7B", s: 15 }); txt(ctx, r[1], 785, 80 + i * 44, { c: "#1D2B3A", b: 1, s: 18, a: "right" }); });
-      txt(ctx, tool === "select" ? "選取：點東西、看設定" : "拖曳彩色把手試試看！", 300, 385, { c: "#fff", b: 1, a: "center" });
+      ctx.fillStyle = "#F7F9FB"; ctx.fillRect(600, 0, 200, H); txt(ctx, "屬性", 615, 34, { c: "#0A3D62", b: 1, s: 20 });
+      [["Position X", (p.x / 10 - 32).toFixed(0)], ["Position Z", (p.y / 10 - 20).toFixed(0)], ["Size X", (p.w / 10).toFixed(0)], ["Size Z", (p.h / 10).toFixed(0)], ["Orientation Y", Math.round(p.r * 180 / Math.PI) + "°"]].forEach((r, i) => { txt(ctx, r[0], 615, 80 + i * 44, { c: "#5B6B7B", s: 15 }); txt(ctx, r[1], 785, 80 + i * 44, { c: "#1D2B3A", b: 1, s: 18, a: "right" }); });
+      txt(ctx, tool === "select" ? "選擇：點東西、看設定" : "拖曳彩色把手試試看！", 300, 385, { c: "#fff", b: 1, a: "center" });
     });
   });
 
   /* ================= W2 Anchored 掉落實驗 ================= */
-  def("anchored", { w: 2, title: "Anchored 掉落實驗", desc: "勾或不勾 Anchored，按播放看房子會不會垮" }, c => {
+  def("anchored", { w: 5, title: "Anchored 掉落實驗", desc: "勾或不勾 Anchored，按播放看房子會不會垮" }, c => {
     const S = frame(c, "Anchored 掉落實驗", "勾選哪些零件要 <b>Anchored（錨定）</b>，再按 ▶ 播放。沒錨定、下面又沒東西撐住的零件，就會受重力掉下來！");
     const { ctx, W, H } = S, G = 340;
     const parts = [
@@ -189,12 +189,13 @@
   });
 
   /* ================= W2 材質轉盤 ================= */
-  def("material", { w: 2, title: "材質展示轉盤", desc: "比較 Wood、Brick、Glass、Neon 等材質" }, c => {
-    const S = frame(c, "材質展示轉盤", "點不同的 <b>Material</b>，想一想：牆、窗、屋頂、燈各適合哪一種？Glass 要配合 Transparency，Neon 會自己發光。");
+  def("material", { w: 4, title: "材質展示轉盤", desc: "比較木材、磚塊、玻璃、霓虹等材質" }, c => {
+    const S = frame(c, "材質展示轉盤", "點不同的材質（屬性視窗裡的 <b>Material</b>），想一想：牆、窗、屋頂、燈各適合哪一種？玻璃要配合 Transparency，霓虹會自己發光。");
     const { ctx, W, H } = S; let mat = "Plastic", color = "#E07A5F", t = 0;
     const MATS = ["Plastic", "Wood", "Brick", "Glass", "Neon", "Grass", "Metal", "Sand"];
-    S.seg(MATS.map(m => [m, m]), mat, v => (mat = v));
-    const ci = el(`<label>Color <input type="color" value="${color}"></label>`); ci.querySelector("input").oninput = e => (color = e.target.value); S.ctrls.append(ci);
+    const ZHM = { Plastic: "塑膠", Wood: "木材", Brick: "磚塊", Glass: "玻璃", Neon: "霓虹", Grass: "草", Metal: "金屬", Sand: "沙" };
+    S.seg(MATS.map(m => [m, ZHM[m]]), mat, v => (mat = v));
+    const ci = el(`<label>顏色（Color）<input type="color" value="${color}"></label>`); ci.querySelector("input").oninput = e => (color = e.target.value); S.ctrls.append(ci);
     function face(pts, base, shade) {
       ctx.save(); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.clip();
       const b = pts.reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [1e9, 1e9, -1e9, -1e9]);
@@ -220,20 +221,20 @@
       const right = [[cx, cy - s * 0.1 + dy], [cx + dx, cy - s * 0.35], [cx + dx, cy + s * 0.65], [cx, cy + s * 0.9 + dy]];
       if (night) { ctx.shadowColor = color; ctx.shadowBlur = 60; }
       face(left, color, .15); face(right, color, .3); face(top, color, 0); ctx.shadowBlur = 0;
-      txt(ctx, `Material = ${mat}`, 20, 36, { c: night ? "#fff" : "#0A3D62", b: 1, s: 22 });
+      txt(ctx, `${ZHM[mat]}　Material = ${mat}`, 20, 36, { c: night ? "#fff" : "#0A3D62", b: 1, s: 22 });
       const tips = { Plastic: "最基本的塑膠，適合大部分東西", Wood: "木頭：碼頭、地板、家具", Brick: "磚頭：牆壁、煙囪", Glass: "玻璃：窗戶（記得 Transparency 0.5）", Neon: "霓虹：會發光！燈、招牌、金幣", Grass: "草地：花園、地面", Metal: "金屬：機器、欄杆", Sand: "沙子：沙灘、沙漠" };
       txt(ctx, tips[mat], 20, 380, { c: night ? "#fff" : "#1D2B3A", s: 18 });
     });
   });
 
   /* ================= W3 地形筆刷 ================= */
-  def("brush", { w: 3, title: "地形筆刷實驗", desc: "增加、減少、平滑、壓平、海平面" }, c => {
-    const S = frame(c, "地形筆刷實驗（側面看）", "選一種工具，在畫面上<b>按住拖曳</b>。試試看：筆刷「大小」和「強度」改變後有什麼不同？用海平面做出湖泊和河流！");
+  def("brush", { w: 9, title: "地形筆刷實驗", desc: "繪製（新增／減去）、平滑、平地化、海平面" }, c => {
+    const S = frame(c, "地形筆刷實驗（側面看）", "選一種工具，在畫面上<b>按住拖曳</b>。試試看：「筆刷大小」和「強度」改變後有什麼不同？用海平面做出湖泊和河流！");
     const { ctx, W, H } = S; const N = 200; let hgt = new Array(N).fill(0).map((_, i) => 90 + Math.sin(i / 18) * 20);
     let tool = "add", size = 12, str = 3, sea = 60, down = false, mx = 0;
-    S.seg([["add", "增加"], ["sub", "減少"], ["smooth", "平滑"], ["flat", "壓平"], ["sea", "海平面"]], tool, v => (tool = v));
-    S.range("大小", 3, 30, 1, size, v => v, v => (size = v)); S.range("強度", 1, 8, 1, str, v => v, v => (str = v));
-    S.btn("🏝️ 生成", () => { const k = Math.random() * 10; hgt = hgt.map((_, i) => 60 + 120 * Math.max(0, Math.sin(i / 60 + k)) * Math.exp(-Math.pow((i - 100) / 70, 2)) + Math.sin(i / 7 + k) * 10); }, true);
+    S.seg([["add", "繪製：新增"], ["sub", "繪製：減去"], ["smooth", "平滑"], ["flat", "平地化"], ["sea", "海平面"]], tool, v => (tool = v));
+    S.range("筆刷大小", 3, 30, 1, size, v => v, v => (size = v)); S.range("強度", 1, 8, 1, str, v => v, v => (str = v));
+    S.btn("🏝️ 產生", () => { const k = Math.random() * 10; hgt = hgt.map((_, i) => 60 + 120 * Math.max(0, Math.sin(i / 60 + k)) * Math.exp(-Math.pow((i - 100) / 70, 2)) + Math.sin(i / 7 + k) * 10); }, true);
     S.btn("🧹 清除", () => { hgt = hgt.map(() => 40); }, true);
     const col = i => (i * W) / N;
     S.cv.addEventListener("pointerdown", e => { down = true; mx = S.pos(e).x; S.cv.setPointerCapture(e.pointerId); });
@@ -268,7 +269,7 @@
   });
 
   /* ================= W4 看得到／摸得到 ================= */
-  def("collide", { w: 4, title: "看得到？摸得到？", desc: "Transparency 與 CanCollide 的四種組合" }, c => {
+  def("collide", { w: 5, title: "看得到？摸得到？", desc: "Transparency 與 CanCollide 的四種組合" }, c => {
     const S = frame(c, "看得到？摸得到？（Transparency × CanCollide）", "改變中間那塊板子的設定，按 ▶ 讓方塊人跑過去。<b>Transparency</b> 決定看不看得到，<b>CanCollide</b> 決定踩不踩得到。打開「老師視角」可以看到隱形的零件。");
     const { ctx, W, H } = S; let tr = 0, cc = true, teacher = false, run = false, hx = 60, hy = 280, vy = 0;
     S.seg([[0, "Transparency 0"], [1, "Transparency 1"]], 0, v => (tr = v));
@@ -297,10 +298,10 @@
   });
 
   /* ================= W4 跳躍距離量尺 ================= */
-  def("jump", { w: 4, title: "跳躍距離量尺", desc: "跳板間距多少才跳得過？" }, c => {
+  def("jump", { w: 15, title: "跳躍距離量尺", desc: "跳板間距多少才跳得過？" }, c => {
     const S = frame(c, "跳躍距離量尺", "調整兩塊跳板的間距（studs），按 ▶ 跳！一般角色助跑後大約能跳過 <b>10–12 studs</b>。好的跑酷：大部分關卡 6–9 studs，最後幾關再接近極限。");
     const { ctx, W, H } = S, U = 26; let gap = 8, t = -1, res = "";
-    S.range("間距", 2, 16, 1, gap, v => v + " studs", v => { gap = v; t = -1; res = ""; });
+    S.range("間距", 2, 16, 1, gap, v => v + " 個磚塊", v => { gap = v; t = -1; res = ""; });
     S.btn("▶ 跳！", () => { t = 0; res = ""; });
     const L = 80, P1 = 240;
     S.loop(dt => {
@@ -321,7 +322,7 @@
   });
 
   /* ================= W4 鉸鏈：轉盤與蹺蹺板 ================= */
-  def("hinge", { w: 4, title: "鉸鏈關節：轉盤與蹺蹺板", desc: "HingeConstraint 的 Motor 與 None" }, c => {
+  def("hinge", { w: 12, title: "鉸鏈關節：轉盤與蹺蹺板", desc: "HingeConstraint 的 Motor 與 None" }, c => {
     const S = frame(c, "鉸鏈關節：轉盤與蹺蹺板", "<b>轉盤</b>：ActuatorType＝Motor 時會自己轉，AngularVelocity 決定速度和方向；轉盤若勾了 Anchored 就動不了！<b>蹺蹺板</b>：ActuatorType＝None，靠角色的重量傾斜。");
     const { ctx, W, H } = S; let mode = "spin", act = "Motor", vel = 1, anch = false, ang = 0, kid = 0, tilt = 0;
     S.seg([["spin", "轉盤（從上面看）"], ["saw", "蹺蹺板（從側面看）"]], mode, v => (mode = v));
@@ -351,11 +352,11 @@
   });
 
   /* ================= W5 事件流程動畫 ================= */
-  def("event", { w: 5, title: "事件流程動畫：Touched 怎麼運作？", desc: "一步一步看碎裂玻璃程式" }, c => {
+  def("event", { w: 11, title: "事件流程動畫：Touched 怎麼運作？", desc: "一步一步看碎裂玻璃程式" }, c => {
     const S = frame(c, "事件流程動畫：玻璃怎麼知道被踩到？", "按 ▶ 播放，或用「下一步」慢慢看：角色碰到玻璃 → <b>Touched 事件</b>發出通知 → 執行 <b>breakGlass</b> 函式 → 一行一行改變玻璃的屬性。右邊綠色那一行就是「現在正在執行」的程式。", 800, 420);
     const { ctx, W, H } = S;
-    const code = ["glass.Touched:Connect(breakGlass)", "function breakGlass(hit)", "  if 是角色 then", "    glass.Transparency = 0.8", "    task.wait(0.3)", "    glass.CanCollide = false", "    task.wait(3)", "    glass.Transparency = 0.3", "    glass.CanCollide = true", "  end", "end"];
-    const seq = [{ l: -1, d: 1.2, m: "角色走向玻璃……" }, { l: 0, d: 1.2, m: "💥 碰到了！Touched 事件發出通知" }, { l: 1, d: 1, m: "呼叫 breakGlass，hit＝角色的腳" }, { l: 2, d: 1, m: "檢查：碰到的是角色嗎？是！" }, { l: 3, d: 1, m: "玻璃變得很透明" }, { l: 4, d: 0.8, m: "等 0.3 秒……" }, { l: 5, d: 1.6, m: "CanCollide = false，角色掉下去！" }, { l: 6, d: 1.8, m: "等 3 秒……" }, { l: 7, d: 0.8, m: "玻璃恢復顏色" }, { l: 8, d: 1, m: "又可以踩了" }, { l: 10, d: 1, m: "函式結束，等待下一次被碰到" }];
+    const code = ["local function breakGlass(hit)", "  if 是角色 then", "    glass.Transparency = 0.8", "    task.wait(0.3)", "    glass.CanCollide = false", "    task.wait(3)", "    glass.Transparency = 0.3", "    glass.CanCollide = true", "  end", "end", "glass.Touched:Connect(breakGlass)"];
+    const seq = [{ l: -1, d: 1.2, m: "角色走向玻璃……" }, { l: 10, d: 1.2, m: "💥 碰到了！Touched 事件發出通知" }, { l: 0, d: 1, m: "呼叫 breakGlass，hit＝角色的腳" }, { l: 1, d: 1, m: "檢查：碰到的是角色嗎？是！" }, { l: 2, d: 1, m: "玻璃變得很透明" }, { l: 3, d: 0.8, m: "等 0.3 秒……" }, { l: 4, d: 1.6, m: "CanCollide = false，角色掉下去！" }, { l: 5, d: 1.8, m: "等 3 秒……" }, { l: 6, d: 0.8, m: "玻璃恢復顏色" }, { l: 7, d: 1, m: "又可以踩了" }, { l: 9, d: 1, m: "函式結束，等待下一次被碰到" }];
     let k = 0, tt = 0, playing = false;
     const reset = () => { k = 0; tt = 0; };
     S.btn("▶ 播放", () => { if (k >= seq.length - 1) reset(); playing = true; }); S.btn("⏸ 暫停", () => (playing = false), true);
@@ -380,7 +381,7 @@
   });
 
   /* ================= W6 迴圈旋轉計數器 ================= */
-  def("loop", { w: 6, title: "while 迴圈旋轉計數器", desc: "每次轉幾度？等多久？" }, c => {
+  def("loop", { w: 14, title: "while 迴圈旋轉計數器", desc: "每次轉幾度？等多久？" }, c => {
     const S = frame(c, "while 迴圈旋轉計數器", "改變「每次轉幾度」和「每次等多久」，看風車速度與迴圈次數。勾選「拿掉 task.wait」看看會發生什麼事（只是模擬，不會真的當機）。");
     const { ctx, W, H } = S; let deg = 2, wait = 0.03, nowait = false, ang = 0, count = 0, acc = 0, freeze = 0;
     S.range("每次轉", 1, 20, 1, deg, v => v + "°", v => (deg = v));
@@ -407,7 +408,7 @@
   });
 
   /* ================= W6 Easing 曲線賽跑 ================= */
-  def("easing", { w: 6, title: "Easing 曲線賽跑", desc: "Linear、Sine、Bounce、Elastic……哪個最好看？" }, c => {
+  def("easing", { w: 31, title: "Easing 曲線賽跑", desc: "Linear、Sine、Bounce、Elastic……哪個最好看？" }, c => {
     const S = frame(c, "Easing 曲線賽跑", "所有方塊都在<b>同樣時間</b>內從左邊移到右邊，但速度變化不同。電梯用 <b>Sine InOut</b> 最舒服；彈跳的東西可以試 <b>Bounce</b>。");
     const { ctx, W, H } = S; let dir = "InOut", dur = 2, t = -0.5;
     const ease = {
@@ -435,7 +436,7 @@
   });
 
   /* ================= W8 變數盒子 ================= */
-  def("variable", { w: 8, title: "變數盒子", desc: "Coins.Value 怎麼變？" }, c => {
+  def("variable", { w: 22, title: "變數盒子", desc: "Coins.Value 怎麼變？" }, c => {
     const S = frame(c, "變數盒子：Coins 的數字怎麼變？", "變數就像一個<b>有名字的盒子</b>，裡面放一個數字。程式可以把數字拿出來、加上去、再放回去。點按鈕看看盒子裡的數字怎麼變。");
     const { ctx, W, H } = S; let val = 0, fly = [], last = "Coins.Value = 0";
     const add = (n, icon, code) => { fly.push({ n, icon, t: 0 }); last = code; };
@@ -454,7 +455,7 @@
   });
 
   /* ================= W8 debounce 防重複 ================= */
-  def("debounce", { w: 8, title: "debounce 防重複觸發", desc: "為什麼碰一下加了好多分？" }, c => {
+  def("debounce", { w: 18, title: "debounce 防重複觸發", desc: "為什麼碰一下加了好多分？" }, c => {
     const S = frame(c, "debounce：碰一下，為什麼加了好多分？", "角色的腳、腿、身體都會碰到金幣，所以 <b>Touched 會在很短的時間觸發好幾次</b>（黃色閃光）。沒有防重複時，每次都加分；有了 <b>collected</b> 變數，只算第一次。");
     const { ctx, W, H } = S; let on = false, t = -1, score = 0, log = [], hits = [], coinGone = false;
     S.seg([[false, "沒有防重複"], [true, "有防重複（collected）"]], false, v => (on = v));
@@ -467,13 +468,13 @@
       hits.forEach(h => { if (h.done && t >= 0 && t - h.x < 0.05) { ctx.fillStyle = "rgba(255,209,102,.8)"; ctx.beginPath(); ctx.arc(220, 270, 40, 0, 7); ctx.fill(); } });
       hero(ctx, hx, 300, 1.3);
       txt(ctx, `分數：${score}`, 40, 50, { c: "#0A3D62", b: 1, s: 30 });
-      ctx.fillStyle = "#152231"; rr(ctx, 450, 20, 330, 360, 10); ctx.fill(); txt(ctx, "Output", 465, 46, { c: "#9FB8CF", s: 15, b: 1 });
+      ctx.fillStyle = "#152231"; rr(ctx, 450, 20, 330, 360, 10); ctx.fill(); txt(ctx, "輸出", 465, 46, { c: "#9FB8CF", s: 15, b: 1 });
       log.slice(-12).forEach((l, i) => txt(ctx, l, 465, 76 + i * 26, { c: l.includes("✅") ? "#9EE493" : "#FF9E9E", s: 15 }));
     });
   });
 
   /* ================= W9 if／else 分岔路 ================= */
-  def("ifelse", { w: 9, title: "if／else 分岔路", desc: "金幣夠不夠？NPC 說不同的話" }, c => {
+  def("ifelse", { w: 23, title: "if／else 分岔路", desc: "金幣夠不夠？NPC 說不同的話" }, c => {
     const S = frame(c, "if／else 分岔路", "拉動「玩家的金幣」，按 ▶ 跟村長說話。小球會依照條件走向不同的路：條件<b>成立</b>走左邊（then），<b>不成立</b>走右邊（else）。也可以換比較符號試試看。", 800, 420);
     const { ctx, W, H } = S; let coins = 3, op = ">=", t = -1, need = 5;
     S.range("玩家的金幣", 0, 10, 1, coins, v => v + " 枚", v => { coins = v; t = -1; });
@@ -499,7 +500,7 @@
   });
 
   /* ================= W10 XYZ 座標探險（three.js） ================= */
-  def("xyz", { w: 10, title: "XYZ 座標探險", desc: "拖動滑桿把方塊移到寶藏的位置" }, c => {
+  def("xyz", { w: 27, title: "XYZ 座標探險", desc: "拖動滑桿把方塊移到寶藏的位置" }, c => {
     const box = el(`<div class="sim"><h3>🧪 XYZ 座標探險</h3><div class="stage" style="height:400px"><div class="hud">紅＝X（左右）　綠＝Y（上下）　藍＝Z（前後）<br>拖曳畫面可以轉動視角</div></div><div class="ctrls"></div><div class="simnote">任務：把灰色方塊移到<b>寶藏</b>的座標上！Position 有三個數字 (X, Y, Z)。找到後會出現下一個寶藏。</div></div>`);
     c.append(box); const stage = box.querySelector(".stage"), ctrls = box.querySelector(".ctrls");
     if (!window.THREE) return;
@@ -537,7 +538,7 @@
   });
 
   /* ================= W11 天空時鐘 ================= */
-  def("sky", { w: 11, title: "天空時鐘 ClockTime", desc: "0–24 點天空與光線變化" }, c => {
+  def("sky", { w: 16, title: "天空時鐘 ClockTime", desc: "0–24 點天空與光線變化" }, c => {
     const S = frame(c, "天空時鐘：Lighting.ClockTime", "拖動 ClockTime（0–24），或按 ▶ 讓時間自己走，就像晝夜循環程式。注意：<b>18 點以後到 6 點以前</b>是晚上，路燈會自動亮起（🔴 挑戰任務的條件）。");
     const { ctx, W, H } = S; let time = 12, auto = false; const stars = Array.from({ length: 60 }, () => [Math.random() * W, Math.random() * 220]);
     const slider = S.range("ClockTime", 0, 24, 0.1, time, v => v.toFixed(1), v => (time = v));
@@ -566,7 +567,7 @@
   });
 
   /* ================= W11 粒子調整器 ================= */
-  def("particle", { w: 11, title: "粒子調整器 ParticleEmitter", desc: "做出雪、雨、火、螢火蟲" }, c => {
+  def("particle", { w: 17, title: "粒子調整器 ParticleEmitter", desc: "做出雪、雨、火、螢火蟲" }, c => {
     const S = frame(c, "粒子調整器：ParticleEmitter", "先按上面的預設看看，再自己調 <b>Rate</b>（每秒幾顆）、<b>Speed</b>（速度）、<b>Lifetime</b>（存在幾秒）、<b>Acceleration</b>（重力）。");
     const { ctx, W, H } = S; const P = { rate: 40, speed: 4, life: 5, acc: -2, spread: 20, dir: "Bottom", col: "#FFFFFF", glow: false, size: 4 };
     let ps = [], acc = 0; const inputs = {};
@@ -589,7 +590,7 @@
   });
 
   /* ================= W11 for 迴圈倒數 ================= */
-  def("forloop", { w: 11, title: "for 迴圈倒數煙火", desc: "for i = 開始, 結束, 每次加多少" }, c => {
+  def("forloop", { w: 14, title: "for 迴圈倒數煙火", desc: "for i = 開始, 結束, 每次加多少" }, c => {
     const S = frame(c, "for 迴圈倒數煙火", "設定 for 迴圈的三個數字：<b>開始、結束、每次變化</b>。按 ▶ 看看 Output 會印出什麼，數完就放煙火！如果數字設得不對（例如從 5 往上數到 1），迴圈一次都不會執行。");
     const { ctx, W, H } = S; let a = 5, b = 1, st = -1, out = [], i = null, timer = 0, run = false, fw = [], done = false;
     S.range("開始", -5, 10, 1, a, v => v, v => { a = v; run = false; });
@@ -602,13 +603,13 @@
       fw = fw.filter(p => { p.t += dt; p.vy += 80 * dt; p.x += p.vx * dt; p.y += p.vy * dt; ctx.globalAlpha = Math.max(0, 1 - p.t / 1.8); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, 7); ctx.fill(); ctx.globalAlpha = 1; return p.t < 1.8; });
       codePanel(ctx, [`for i = ${a}, ${b}, ${st} do`, `    print("倒數：" .. i)`, `    task.wait(1)`, `end`, `fireworks:Emit(100)`], 20, 230, 420, run ? 1 : done ? 4 : -1, { s: 16 });
       if (run && i !== null) txt(ctx, `i = ${i}`, 230, 140, { c: "#FFD166", b: 1, s: 44, a: "center" });
-      ctx.fillStyle = "#152231"; rr(ctx, 470, 20, 310, 360, 10); ctx.fill(); txt(ctx, "Output", 485, 46, { c: "#9FB8CF", s: 15, b: 1 });
+      ctx.fillStyle = "#152231"; rr(ctx, 470, 20, 310, 360, 10); ctx.fill(); txt(ctx, "輸出", 485, 46, { c: "#9FB8CF", s: 15, b: 1 });
       out.slice(-12).forEach((l, k) => txt(ctx, l, 485, 78 + k * 26, { c: "#E6EDF3", s: 16 }));
     });
   });
 
   /* ================= W12 郵差送信：RemoteEvent ================= */
-  def("remote", { w: 12, title: "郵差送信：伺服器與玩家電腦", desc: "FireServer、OnServerEvent 與防作弊" }, c => {
+  def("remote", { w: 30, title: "郵差送信：伺服器與玩家電腦", desc: "FireServer、OnServerEvent 與防作弊" }, c => {
     const S = frame(c, "郵差送信：RemoteEvent 怎麼運作？", "左邊是<b>玩家的電腦</b>（LocalScript），右邊是<b>伺服器</b>（Script）。按「購買」，郵差把信送到伺服器，伺服器檢查金幣後才出貨。再試試「作弊」：玩家電腦自己改金幣，伺服器根本不承認！");
     const { ctx, W, H } = S; let coins = 12, clientCoins = 12, speed = 16, t = -1, phase = "", msg = "", cheat = false;
     S.btn("🛒 購買加速鞋（10 金幣）", () => { if (t < 0) { t = 0; phase = "send"; msg = ""; } });
@@ -641,7 +642,7 @@
   });
 
   /* ================= W12／W19 Scale 與 Offset ================= */
-  def("scaleui", { w: 12, title: "Scale 與 Offset 螢幕對照", desc: "同一個按鈕在手機、平板、電腦上的位置" }, c => {
+  def("scaleui", { w: 29, title: "Scale 與 Offset 螢幕對照", desc: "同一個按鈕在手機、平板、電腦上的位置" }, c => {
     const S = frame(c, "Scale 與 Offset：同一個按鈕放在三種螢幕", "切換 <b>Scale</b>（螢幕的幾成）或 <b>Offset</b>（固定像素），拖動滑桿。Offset 在電腦上剛好，到手機就可能跑出畫面；Scale 在每種螢幕都在同樣比例的位置。", 800, 420);
     const { ctx, W, H } = S; let mode = "Scale", px = 0.7, py = 0.75, pw = 0.25, ph = 0.15;
     S.seg([["Scale", "用 Scale"], ["Offset", "用 Offset"]], mode, v => (mode = v));
@@ -672,7 +673,7 @@
   });
 
   /* ================= W14 寵物跟隨 ================= */
-  def("pet", { w: 14, title: "寵物跟隨：相對位置與 Lerp", desc: "偏移量與跟隨的平滑度" }, c => {
+  def("pet", { w: 34, title: "寵物跟隨：相對位置與 Lerp", desc: "偏移量與跟隨的平滑度" }, c => {
     const S = frame(c, "寵物跟隨：相對位置與 Lerp（從上面看）", "在畫面上<b>按住拖曳</b>移動主人（方塊人），寵物會跟到「主人的相對位置」。調整偏移 X（左右）、Z（前後）和 Lerp 比例，看寵物個性怎麼變。");
     const { ctx, W, H } = S; let ox = 3, oz = 3, lerp = 0.2;
     const m = { x: 300, y: 200, a: 0 }, pet = { x: 360, y: 260 }, trail = [];
@@ -703,7 +704,7 @@
   });
 
   /* ================= W15 拋物線砲台 ================= */
-  def("cannon", { w: 15, title: "拋物線砲台", desc: "力量與角度決定落點" }, c => {
+  def("cannon", { w: 36, title: "拋物線砲台", desc: "力量與角度決定落點" }, c => {
     const S = frame(c, "拋物線砲台：調力量和角度，打倒城堡", "調整<b>角度</b>和<b>力量</b>，按 💥 發射。灰點是砲彈飛過的路線。想一想：同樣的力量，幾度飛最遠？");
     const { ctx, W, H } = S; let ang = 35, pow = 120; const G = 360, balls = [], dots = [];
     let blocks = [];
@@ -730,7 +731,7 @@
   });
 
   /* ================= W16 檢查點賽道 ================= */
-  def("checkpoint", { w: 16, title: "檢查點賽道", desc: "依序通過才算數，抄捷徑沒用" }, c => {
+  def("checkpoint", { w: 32, title: "檢查點賽道", desc: "依序通過才算數，抄捷徑沒用" }, c => {
     const S = frame(c, "檢查點賽道（從上面看）", "按「正常跑一圈」或「抄捷徑」，看程式怎麼用<b>距離</b>判斷有沒有通過下一個檢查點。虛線圓圈是「距離小於 12」的範圍；只有<b>下一個</b>檢查點會亮黃色。");
     const { ctx, W, H } = S; const cx = 400, cy = 205, RX = 300, RY = 140; let R = 12, mode = null, t = 0, next = 1, start = null, clock = 0, log = [];
     const cps = [0, 0.25, 0.5, 0.75].map((f, i) => ({ n: i + 1, a: Math.PI / 2 + f * Math.PI * 2 }));
@@ -759,7 +760,7 @@
   });
 
   /* ================= W17 遊戲狀態機 ================= */
-  def("state", { w: 17, title: "遊戲狀態機：回合制遊戲迴圈", desc: "大廳 → 倒數 → 比賽 → 結算" }, c => {
+  def("state", { w: 37, title: "遊戲狀態機：回合制遊戲迴圈", desc: "大廳 → 倒數 → 比賽 → 結算" }, c => {
     const S = frame(c, "遊戲狀態機：一輪接一輪", "遊戲迴圈會依序經過四個<b>狀態</b>，然後回到開頭。調整倒數和比賽的秒數，看右邊的小遊戲畫面和上方的 Status 文字怎麼變。");
     const { ctx, W, H } = S; let cd = 5, game = 8, st = 0, tl = 0;
     const ST = [{ n: "大廳", c: "#2E9CCA" }, { n: "倒數", c: "#E8A317" }, { n: "比賽", c: "#D64545" }, { n: "結算", c: "#2E9E5B" }];
@@ -785,6 +786,98 @@
         p.x += (tx - p.x) * 0.15; p.y += (ty - p.y) * 0.15; hero(ctx, p.x, p.y, 0.6, p.c);
       });
       if (st === 3) txt(ctx, "存活者 +1 分！", 620, 130, { a: "center", c: "#2E9E5B", b: 1, s: 20 });
+    });
+  });
+
+  /* ================= W1 安全情境闖關 ================= */
+  def("safety", { w: 1, title: "安全情境闖關", desc: "遇到這些情況，你會怎麼做？" }, c => {
+    const S = frame(c, "安全情境闖關", "讀完情境，判斷這樣做<b>安全</b>還是<b>不安全</b>。答完會告訴你為什麼。");
+    const { ctx, W, H } = S;
+    const Q = [
+      ["陌生玩家說：「把密碼給我，我就送你 1000 Robux！」你把密碼告訴他。", false, "密碼只有自己和家長知道。送 Robux 換密碼是常見的騙術。"],
+      ["註冊帳號時，使用者名稱用自己的真實姓名。", false, "Roblox 註冊頁也提醒：請勿使用真實姓名。用暱稱保護自己。"],
+      ["聊天時有人一直罵你，你直接封鎖他，並告訴老師或家長。", true, "封鎖、檢舉、告訴大人，是最好的處理方式。"],
+      ["網友約你放學後見面，說他也是小學生。", false, "網路上無法確認對方是誰。不要和網友見面，要告訴大人。"],
+      ["下課前先存檔，再登出教室電腦上的帳號。", true, "共用電腦一定要登出，別人才不會用你的帳號。"],
+      ["從工具箱拿來的模型，沒檢查就直接放進遊戲。", false, "工具箱的模型可能藏有壞程式。放進來後要檢查裡面有沒有不明的指令碼。"],
+      ["想把卡通人物的圖片上傳當貼花放進遊戲。", false, "別人的角色和圖片有著作權，而且上傳的圖片要經過 Roblox 審核。自己畫最安全。"],
+      ["看到讓你不舒服的畫面或訊息，先離開遊戲再告訴大人。", true, "保護自己最重要，離開後一定要讓大人知道。"],
+      ["和最好的朋友交換帳號密碼，方便幫對方玩。", false, "再好的朋友也不要分享密碼，帳號被盜或被亂用會很麻煩。"],
+      ["每玩 30 分鐘就起來走一走、讓眼睛休息。", true, "健康使用 3C，遊戲設計師也要照顧好自己。"]
+    ];
+    let k = 0, score = 0, ans = null;
+    S.btn("✅ 安全", () => pick(true)); S.btn("⚠️ 不安全", () => pick(false), true); S.btn("下一題 ⏭", () => { if (ans !== null && k < Q.length - 1) { k++; ans = null; } }, true); S.btn("↺ 重來", () => { k = 0; score = 0; ans = null; }, true);
+    function pick(v) { if (ans !== null) return; ans = v; if (v === Q[k][1]) score++; }
+    function wrap(s, x, y, maxW, lh, o) { let line = ""; for (const ch of s) { ctx.font = `${o.b ? "bold " : ""}${o.s}px "Noto Sans TC","Microsoft JhengHei",sans-serif`; if (ctx.measureText(line + ch).width > maxW) { txt(ctx, line, x, y, o); y += lh; line = ch; } else line += ch; } txt(ctx, line, x, y, o); return y; }
+    S.loop(() => {
+      ctx.fillStyle = "#EAF4FB"; ctx.fillRect(0, 0, W, H);
+      txt(ctx, `第 ${k + 1} / ${Q.length} 題　　答對 ${score} 題`, 20, 32, { c: "#0A3D62", b: 1, s: 18 });
+      ctx.fillStyle = "#FFFFFF"; rr(ctx, 40, 56, W - 80, 150, 14); ctx.fill();
+      wrap(Q[k][0], 64, 98, W - 130, 34, { c: "#1D2B3A", b: 1, s: 22 });
+      if (ans !== null) {
+        const ok = ans === Q[k][1];
+        ctx.fillStyle = ok ? "#E8F5E9" : "#FDECEA"; rr(ctx, 40, 224, W - 80, 140, 14); ctx.fill();
+        txt(ctx, (ok ? "答對了！" : "再想想！") + "　這樣做是「" + (Q[k][1] ? "安全" : "不安全") + "」的", 64, 258, { c: ok ? "#1B5E20" : "#B71C1C", b: 1, s: 20 });
+        wrap(Q[k][2], 64, 296, W - 130, 30, { c: "#1D2B3A", s: 18 });
+        if (k === Q.length - 1) txt(ctx, `🎉 全部完成！答對 ${score} / ${Q.length} 題`, W / 2, 388, { c: "#0A3D62", b: 1, s: 18, a: "center" });
+      } else txt(ctx, "按下面的按鈕作答 👇", W / 2, 300, { c: "#607D8B", s: 20, a: "center" });
+    });
+  });
+
+  /* ================= W6 聯集與挖洞示範 ================= */
+  def("csg", { w: 6, title: "聯集與挖洞示範", desc: "把零件設成「取消」，再聯集就能挖洞" }, c => {
+    const S = frame(c, "聯集與挖洞示範（從正面看）", "拖曳紅色零件到牆上。按 <b>取消</b> 把它變成「負零件」（半透明紅色），再按 <b>聯集</b>，牆上就挖出一個洞。按 <b>分離</b> 可以拆回原來的零件。");
+    const { ctx, W, H } = S;
+    let shape = "door", neg = false, merged = false, cut = { x: 330, y: 170 }, drag = null;
+    S.seg([["door", "方形（門）"], ["window", "圓柱（圓窗）"]], shape, v => { if (!merged) shape = v; });
+    S.btn("取消（Negate）", () => { if (!merged) neg = !neg; });
+    S.btn("聯集（Union）", () => { merged = true; });
+    S.btn("分離（Separate）", () => { merged = false; }, true);
+    S.btn("↺ 重設", () => { neg = false; merged = false; cut = { x: 330, y: 170 }; }, true);
+    const wall = { x: 220, y: 90, w: 360, h: 250 };
+    const sz = () => shape === "door" ? { w: 90, h: 150 } : { w: 90, h: 90 };
+    S.cv.addEventListener("pointerdown", e => { if (merged) return; const m = S.pos(e), z = sz(); if (m.x > cut.x && m.x < cut.x + z.w && m.y > cut.y && m.y < cut.y + z.h) { drag = { dx: m.x - cut.x, dy: m.y - cut.y }; S.cv.setPointerCapture(e.pointerId); } });
+    S.cv.addEventListener("pointermove", e => { if (!drag) return; const m = S.pos(e); cut = { x: m.x - drag.dx, y: m.y - drag.dy }; });
+    S.cv.addEventListener("pointerup", () => (drag = null));
+    function cutPath(z) { ctx.beginPath(); if (shape === "door") ctx.rect(cut.x, cut.y, z.w, z.h); else ctx.arc(cut.x + z.w / 2, cut.y + z.h / 2, z.w / 2, 0, Math.PI * 2); }
+    S.loop(() => {
+      ctx.fillStyle = "#CFE8F7"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#7D8EA8"; ctx.fillRect(0, 340, W, 60);
+      const z = sz();
+      const off = document.createElement("canvas"); off.width = W; off.height = H; const o = off.getContext("2d");
+      o.fillStyle = "#B8B8B8"; o.fillRect(wall.x, wall.y, wall.w, wall.h);
+      if (merged && neg) { o.globalCompositeOperation = "destination-out"; o.beginPath(); if (shape === "door") o.rect(cut.x, cut.y, z.w, z.h); else o.arc(cut.x + z.w / 2, cut.y + z.h / 2, z.w / 2, 0, Math.PI * 2); o.fill(); o.globalCompositeOperation = "source-over"; }
+      if (merged && !neg) { o.fillStyle = "#B8B8B8"; o.beginPath(); if (shape === "door") o.rect(cut.x, cut.y, z.w, z.h); else o.arc(cut.x + z.w / 2, cut.y + z.h / 2, z.w / 2, 0, Math.PI * 2); o.fill(); }
+      ctx.drawImage(off, 0, 0);
+      ctx.strokeStyle = merged ? "#00A2FF" : "#555"; ctx.lineWidth = merged ? 3 : 2; ctx.strokeRect(wall.x, wall.y, wall.w, wall.h);
+      if (!merged) { ctx.globalAlpha = neg ? 0.45 : 1; ctx.fillStyle = neg ? "#E53935" : "#E07A5F"; cutPath(z); ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = "#7A1F1F"; ctx.lineWidth = 2; ctx.setLineDash(neg ? [6, 4] : []); cutPath(z); ctx.stroke(); ctx.setLineDash([]); }
+      txt(ctx, merged ? (neg ? "聯集後：牆上挖出洞了！（總管裡變成一個 UnionOperation）" : "聯集後：兩個零件合成一個（沒有挖洞，因為紅色零件不是「取消」）") : (neg ? "紅色零件已設成「取消」：現在選牆和它一起按聯集" : "先把紅色零件拖到牆上，再按「取消」"), 20, 34, { c: "#0A3D62", b: 1, s: 17 });
+    });
+  });
+
+  /* ================= W7 程式在做什麼 ================= */
+  def("script7", { w: 7, title: "程式在做什麼？", desc: "一行一行執行，看招牌和輸出視窗怎麼變" }, c => {
+    const S = frame(c, "程式在做什麼？", "按 <b>下一行</b> 讓電腦一行一行執行程式。注意：程式由上往下執行，每一行做一件事。可以換顏色再試一次。");
+    const { ctx, W, H } = S;
+    const COL = { "Really red": "#FF0000", "Bright blue": "#0D69AC", "Lime green": "#00FF00", "New Yeller": "#FFFF00" };
+    let color = "Really red", k = -1, out = [];
+    const lines = () => ["print(\"招牌開張囉！\")", "local sign = script.Parent", `sign.BrickColor = BrickColor.new("${color}")`, "sign.Transparency = 0.3", "sign.Material = Enum.Material.Neon"];
+    S.seg(Object.keys(COL).map(n => [n, n]), color, v => { color = v; reset(); });
+    S.btn("下一行 ⏭", () => { if (k < 4) { k++; if (k === 0) out.push("招牌開張囉！  -  伺服器 - Script:1"); } });
+    S.btn("↺ 重來", () => reset(), true);
+    function reset() { k = -1; out = []; }
+    S.loop((dt, tm) => {
+      ctx.fillStyle = "#EAF4FB"; ctx.fillRect(0, 0, W, H);
+      codePanel(ctx, lines(), 20, 20, 430, k, { s: 14 });
+      const has = i => k >= i;
+      ctx.save(); ctx.globalAlpha = has(3) ? 0.7 : 1;
+      if (has(4)) { ctx.shadowColor = COL[color]; ctx.shadowBlur = 30 + 8 * Math.sin(tm * 4); }
+      ctx.fillStyle = has(2) ? COL[color] : "#A3A2A5"; rr(ctx, 520, 70, 240, 110, 8); ctx.fill(); ctx.restore();
+      txt(ctx, "便利商店", 640, 128, { c: "#1D2B3A", b: 1, s: 26, a: "center" });
+      ctx.fillStyle = "#7A4E3A"; ctx.fillRect(630, 180, 20, 90);
+      txt(ctx, has(1) ? "sign ＝ 這個招牌（script.Parent）" : "", 640, 296, { c: "#0A3D62", s: 15, a: "center" });
+      ctx.fillStyle = "#1E1E1E"; rr(ctx, 20, 230, 430, 150, 8); ctx.fill(); txt(ctx, "輸出", 32, 254, { c: "#9FB8CF", s: 14, b: 1 });
+      out.forEach((l, i) => txt(ctx, l, 32, 284 + i * 22, { c: "#D4D4D4", s: 14 }));
+      txt(ctx, k < 0 ? "按「下一行」開始" : k >= 4 ? "✅ 全部執行完畢" : `正在執行第 ${k + 1} 行`, 640, 360, { c: "#1D2B3A", b: 1, s: 18, a: "center" });
     });
   });
 

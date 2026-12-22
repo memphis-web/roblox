@@ -3,28 +3,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>單元｜Roblox 冒險島創客課</title>
+<title>單元｜Roblox 冒險島創客課・42 週</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <main class="wrap" id="app"></main>
 <script src="vendor/three.min.js"></script>
-<script src="js/data/weeks-1.js"></script>
-<script src="js/data/weeks-2.js"></script>
-<script src="js/data/weeks-3.js"></script>
-<script src="js/data/weeks-4.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/data/kit.js"></script>
+<script src="js/data/w01.js"></script>
+<script src="js/data/w02.js"></script>
+<script src="js/data/w03.js"></script>
+<script src="js/data/w04.js"></script>
+<script src="js/data/w05.js"></script>
+<script src="js/data/w06.js"></script>
+<script src="js/data/w07.js"></script>
+<script src="js/data/w08.js"></script>
+<script src="js/data/w09.js"></script>
+<script src="js/data/w10.js"></script>
+<script src="js/data/w11.js"></script>
 <script src="js/common.js"></script>
+<script src="js/studiomock.js"></script>
+<script src="js/stepcards.js"></script>
 <script src="js/sims.js"></script>
 <script>
 (function(){
-  const { STAGES, MASCOT, BUG, store, esc, el, qs, header, codeCard, clickCode, quiz, weekById, pad } = RBX;
+  const { doneCode, MASCOT, BUG, store, esc, el, qs, header, codeCard, clickCode, quiz, weekById, pad } = RBX;
   header("");
   const app = document.getElementById("app");
-  const n = +(qs("w") || 1);
+  const n = +(qs("w") || 5);
   const W = weekById(n);
-  if(!W){ app.innerHTML = `<div class="card"><h2>這一週還沒開放喔！</h2><p>課程共 21 週，請從地圖選擇單元。</p><a class="btn" href="index.html">回冒險島地圖</a></div>`; return; }
+  const C = CATALOG.weeks.find(x=>x.w===n);
+  if(!W){ app.innerHTML = `<div class="card"><h2>${C?`W${n} ${C.icon} ${esc(C.title)}`:"找不到這一週"}</h2><p>這一週的教材還在製作中，完成後會在地圖上開放。</p><a class="btn" href="index.html">回冒險島地圖</a></div>`; return; }
   document.title = `W${n} ${W.title}｜Roblox 冒險島創客課`;
-  const st = STAGES[W.stage];
+  const st = { name: `${W.sem===1?"上":"下"}學期・${CATALOG.units[C.unit].name}`, color: CATALOG.units[C.unit].color };
 
   app.append(el(`<section class="unit-head" style="background:linear-gradient(135deg,${W.color},${st.color})">
     <div class="bigicon">${W.icon}</div>
@@ -33,12 +45,12 @@
     <div class="tags"><span>🏝️ 冒險島區域：${esc(W.zone)}</span><span>🏠 生活情境：${esc(W.life)}</span><span>🎁 本週成品：${esc(W.product)}</span></div>
   </section>`));
 
-  const secs = [["hook","🎬","成品預告"],["goals","🎯","學習目標"],["flow","⏰","上課流程"],["steps","🪜","步驟卡"]];
+  const secs = [["hook","🎬","本週故事"],["goals","🎯","學習目標"],["flow","⏰","上課流程"],["steps","🪜","圖文步驟卡"]];
   if(W.codes.length) secs.push(["code","💻","程式碼卡"]);
   if(W.sims.length) secs.push(["sim","🧪","模擬實驗"]);
   secs.push(["tasks","🏆","三級任務"]);
   if(W.rubric) secs.push(["rubric","📊","評分規準"]);
-  secs.push(["bug","🐛","小 Bug 找錯"],["exit","🎫","出口卡"],["practice","✏️","課後練習"],["paper","📝","紙上設計單"],["vocab","📖","名詞小字典"]);
+  secs.push(["bug","🐛","小 Bug 找錯"],["exit","🎫","出口卡"],["practice","✏️","課後練習"],["paper","📝","紙上設計單"],["vocab","📖","名詞小字典"],["self","🏠","請假自學包"],["ppt","📥","本週簡報"]);
 
   const layout = el(`<div class="layout"><nav class="side">${secs.map(s=>`<a href="#${s[0]}">${s[1]} ${s[2]}</a>`).join("")}</nav><div class="main"></div></div>`);
   app.append(layout);
@@ -46,8 +58,8 @@
   const sec = (id, title, icon) => { const c = el(`<section class="card sec" id="${id}"><h2><span class="em">${icon}</span>${title}</h2></section>`); main.append(c); return c; };
 
   /* 成品預告 */
-  let s = sec("hook","成品預告","🎬");
-  s.append(el(`<div class="hookbox">${MASCOT}<div><b>方塊仔說：</b>${esc(W.hook)}</div></div>`));
+  let s = sec("hook","本週故事","🎬");
+  s.append(el(`<div class="hookbox">${MASCOT}<div><b>方塊仔說：</b>${esc(W.story)}</div></div>`));
 
   /* 學習目標 */
   s = sec("goals","學習目標","🎯");
@@ -58,24 +70,10 @@
   const ft = rows => `<table class="flow">${rows.map(r=>`<tr><td>${r.t} 分</td><td>${esc(r.d)}</td></tr>`).join("")}</table>`;
   s.append(el(`<div class="grid g2"><div><h3>第 1 節：學新招</h3>${ft(W.lesson1)}</div><div><h3>第 2 節：做作品</h3>${ft(W.lesson2)}</div></div>`));
 
-  /* 步驟卡 */
-  s = sec("steps","步驟卡","🪜");
-  const stepper = el(`<div class="stepper"></div>`);
-  const seen = new Set([0]);
-  W.steps.forEach((st,i)=>stepper.append(el(`<div class="stepcard ${i===0?"on":""}"><h3><span class="no">${i+1}</span>${esc(st.title)}</h3><div>${st.body}</div>${st.tip?`<div class="tip">${st.tip}</div>`:""}</div>`)));
-  const nav = el(`<div class="stepnav noprint"><button class="btn ghost small prev">◀ 上一步</button><div class="dots"></div><button class="btn small next">下一步 ▶</button><button class="btn ghost small all" style="margin-left:auto">📄 全部展開</button></div>`);
-  const dots = nav.querySelector(".dots");
-  let cur = 0;
-  const show = i => {
-    cur = Math.max(0, Math.min(W.steps.length-1, i)); seen.add(cur);
-    [...stepper.children].forEach((c,k)=>c.classList.toggle("on",k===cur));
-    [...dots.children].forEach((d,k)=>{ d.classList.toggle("on",k===cur); d.classList.toggle("seen",seen.has(k)); });
-  };
-  W.steps.forEach((_,i)=>{ const d=el(`<button aria-label="第 ${i+1} 步">${i+1}</button>`); d.onclick=()=>show(i); dots.append(d); });
-  nav.querySelector(".prev").onclick=()=>show(cur-1);
-  nav.querySelector(".next").onclick=()=>show(cur+1);
-  nav.querySelector(".all").onclick=e=>{ stepper.classList.toggle("allsteps"); e.target.textContent = stepper.classList.contains("allsteps")?"🗂️ 一步一步看":"📄 全部展開"; };
-  s.append(stepper, nav); show(0);
+  /* 圖文步驟卡 */
+  s = sec("steps","圖文步驟卡","🪜");
+  s.append(el(`<p class="muted">每張卡左邊是 Studio 畫面示意圖，紅框編號對應右邊的動作。按「▶ 播放操作」可以看滑鼠示範。做完記得打勾，下次打開會從還沒做完的那一步開始。</p>`));
+  StepCards.mount(s, W);
 
   /* 程式碼卡 */
   if(W.codes.length){
@@ -149,8 +147,14 @@
 
   /* 課後練習 */
   s = sec("practice","課後練習（不用開 Roblox 也能做）","✏️");
-  const pr = el(`<div></div>`); s.append(pr);
-  quiz(pr, W.practice, { onFinish:(r,t)=>{ const sc=store.get("practice",{}); sc[n]=Math.max(sc[n]||0, r); store.set("practice",sc); } });
+  s.append(el(`<p class="muted">分三級：⭐ 基礎、⭐⭐ 進階、⭐⭐⭐ 挑戰。答完每題都會看到解說（參考答案）。</p>`));
+  const P = Array.isArray(W.practice) ? { basic: W.practice } : W.practice;
+  [["basic","⭐ 基礎"],["advanced","⭐⭐ 進階"],["challenge","⭐⭐⭐ 挑戰"]].forEach(([k,lab])=>{
+    if(!P[k] || !P[k].length) return;
+    s.append(el(`<h3 style="margin-top:18px">${lab}</h3>`));
+    const pr = el(`<div></div>`); s.append(pr);
+    quiz(pr, P[k], { onFinish:(r,t)=>{ const sc=store.get("practice",{}); sc[n]=Math.max(sc[n]||0, r); store.set("practice",sc); } });
+  });
 
   /* 紙上設計單 */
   s = sec("paper","紙上設計單","📝");
@@ -161,6 +165,39 @@
   s = sec("vocab","名詞小字典","📖");
   s.append(el(`<div class="vocab">${W.vocab.map(v=>`<div><b>${esc(v.t)}</b>${esc(v.d)}</div>`).join("")}</div>`));
   s.append(el(`<p style="margin-top:16px">🔮 <b>下週預告：</b>${esc(W.next)}</p>`));
+
+  /* 請假自學包 */
+  s = sec("self","請假自學包（沒來上課也能跟上）","🏠");
+  const ss = W.selfstudy || {};
+  const sbox = el(`<div class="self"><p>⏱️ 大約需要 <b>${esc(ss.mins||"60")} 分鐘</b>　🧰 需要：${esc(ss.need||"Roblox Studio")}</p>
+    <ol><li>讀上面的<a href="#hook">本週故事</a>和<a href="#goals">學習目標</a></li>
+    <li>打開 Roblox Studio，照<a href="#steps">圖文步驟卡</a>一張一張做，每張都打勾</li>
+    ${W.sims.length?'<li>玩一次<a href="#sim">模擬實驗</a>，看看設定改了會怎樣</li>':""}
+    <li>完成<a href="#tasks">🟢 基礎任務</a>的所有檢核項目（有餘力再挑戰🟡🔴）</li>
+    <li>做完<a href="#exit">出口卡</a>（要全對）和<a href="#practice">課後練習</a></li>
+    <li>全部完成後，下面會出現<b>完成碼</b>，抄在聯絡簿或自學單上交給老師</li></ol>
+    <div class="selfstat"></div></div>`);
+  s.append(sbox);
+  const stat = sbox.querySelector(".selfstat");
+  const refresh = () => {
+    const stepsOk = W.steps.filter((_,i)=>store.get(`w${n}-step-${i}`,false)).length;
+    const greenOk = W.tasks.green.check.every((_,i)=>store.get(`w${n}-green-${i}`,false));
+    const exitOk = !!store.get("badges",{})[n];
+    const prOk = (store.get("practice",{})[n]||0) > 0;
+    const all = stepsOk===W.steps.length && greenOk && exitOk && prOk;
+    const seat = store.get("seat","");
+    stat.innerHTML = `<p>${stepsOk===W.steps.length?"✅":"⬜"} 步驟卡 ${stepsOk}/${W.steps.length}　${greenOk?"✅":"⬜"} 🟢 基礎任務　${exitOk?"✅":"⬜"} 出口卡全對　${prOk?"✅":"⬜"} 課後練習</p>
+      <label>我的座號：<input type="number" min="1" max="99" value="${esc(seat)}"></label>
+      <div class="out">${all ? (seat?`🎉 完成碼：<div class="codeout">${doneCode(n,seat)}</div>`:"請先輸入座號") : '<span class="muted">四項都完成後才會出現完成碼。</span>'}</div>`;
+    stat.querySelector("input").onchange = e => { store.set("seat", e.target.value); refresh(); };
+  };
+  refresh();
+  document.addEventListener("change", e=>{ if(!sbox.contains(e.target)) setTimeout(refresh,50); });
+  document.addEventListener("click", ()=>setTimeout(refresh,300));
+
+  /* 本週簡報 */
+  s = sec("ppt","本週簡報","📥");
+  s.append(el(`<p>老師上課用的簡報，也可以下載回家複習：<a class="btn" href="pptx/W${pad(n)}.pptx" download>📥 下載 W${pad(n)} 簡報（PowerPoint）</a></p>`));
 
   /* 上下週 */
   const prev = weekById(n-1), next = weekById(n+1);
